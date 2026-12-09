@@ -191,7 +191,7 @@ the updater rejects an unbound or mismatched signature.
 - Both updater signatures verify against the public key in
   `desktop/tauri.conf.json`, and the asset set is exactly the one above.
 - Build provenance is attested for the DMG, the updater archive and the
-  installer (`gh attestation verify <file> --repo zephium-browser/Zephium`).
+  installer (`gh attestation verify <file> --repo alhaneef/IMuslim-Browser-Betaz`).
 
 The macOS dSYM and Windows PDB are kept as workflow artifacts for 90 days.
 Download them for any release you need to symbolicate later.
@@ -218,7 +218,7 @@ still fails rather than silently producing unsigned Windows assets.
 The owner creates these exact SignPath resources:
 
 - Project slug **`zephium`**, linked to the public
-  `zephium-browser/Zephium` repository and GitHub.com Trusted Build System.
+  `alhaneef/IMuslim-Browser-Betaz` repository and GitHub.com Trusted Build System.
 - Signing policy **`release-signing`**, using the issued production certificate,
   approved release submitters and human approval, restricted to this repository's
   `.github/workflows/release.yml`, protected `v*` tags and GitHub-hosted runners.

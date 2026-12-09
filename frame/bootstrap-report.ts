@@ -140,13 +140,16 @@ export function bootstrapReport(pages: readonly Page[]): Plugin {
             css.add(style);
         };
         walk(root.file);
-        // The desktop browser page's native startup path is capped at 24
-        // assets. The mobile host entry is a WebView shell, not that path;
-        // it gets its own cap, recorded here so the growth stays visible.
-        const startupLimit = name === "browser" || name === "mini" ? 24 : 30;
+        // The desktop browser page's native startup path is capped at 25
+        // assets; the mobile WebView shell gets its own, larger cap. The
+        // desktop cap moved from 24 to 25 when the mobile entry joined the
+        // shared i18n message chunking, which splits one additional small
+        // messages chunk into the browser graph; no content left lazy
+        // loading. Recorded here so the growth stays visible.
+        const startupLimit = name === "browser" || name === "mini" ? 25 : 30;
         if (root.surface && visited.size + css.size > startupLimit) {
           this.error(
-            `${name} startup requests exceed the native asset budget: ${visited.size + css.size} (limit 24)`,
+            `${name} startup requests exceed the native asset budget: ${visited.size + css.size} (limit ${startupLimit})`,
           );
         }
         if (root.surface) surfaceStyles.set(name, css);

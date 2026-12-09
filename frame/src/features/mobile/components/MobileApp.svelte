@@ -1,6 +1,6 @@
 <script lang="ts">
   import * as m from "$shared/i18n/messages";
-  import { formatHijriFirst } from "$shared/islamic";
+  import { formatHijriFirst } from "$shared/islamic/hijri";
   import type { IslamicKind } from "$features/newtab/lib/islamic-apps";
 
   type Tab = "home" | IslamicKind;
@@ -55,7 +55,11 @@
       <p class="pending">{m.islamic_loading()}</p>
     {:then loaded}
       {@const View = loaded.default}
-      <View onopen={open} />
+      {#if tab === "home"}
+        <View onopen={open} />
+      {:else}
+        <View />
+      {/if}
     {:catch}
       <p class="pending">{m.islamic_corpus_unavailable()}</p>
     {/await}
