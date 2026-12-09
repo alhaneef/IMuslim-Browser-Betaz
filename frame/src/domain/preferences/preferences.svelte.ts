@@ -79,6 +79,30 @@ const defaults = {
   "islamic.adhkar-reminders": "",
 } as const;
 export type PreferenceKey = keyof typeof defaults;
+/** Whether the native settings store is present. The mobile host serves
+ *  the suite without the desktop's IPC, so its settings live in the
+ *  WebView's own storage: the same keys, a different backing. */
+const HAS_NATIVE_SETTINGS =
+  typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+const LOCAL_SETTINGS = "imuslim.preferences";
+function readLocal(): Partial<Record<PreferenceKey, string>> {
+  try {
+    return JSON.parse(window.localStorage.getItem(LOCAL_SETTINGS) ?? "{}") as Partial<
+      Record<PreferenceKey, string>
+    >;
+  } catch {
+    return {};
+  }
+}
+function writeLocal(key: PreferenceKey, next: string) {
+  try {
+    const stored = readLocal();
+    stored[key] = next;
+    window.localStorage.setItem(LOCAL_SETTINGS, JSON.stringify(stored));
+  } catch {
+    // Storage unavailable: the setting stays for the session only.
+  }
+}
 // WebKitGTK admits 32 requests per context; lazy modules must not lose that race.
 const WEBKITGTK_STARTUP_CONCURRENCY = 8;
 const STARTUP_TIMEOUT_MS = 2000;
@@ -134,6 +158,15 @@ function apply(key: PreferenceKey, next: string) {
   versions[key] = (versions[key] ?? 0) + 1;
 }
 async function initialize(generation: number, signal: AbortSignal) {
+  if (!HAS_NATIVE_SETTINGS) {
+    const stored = readLocal();
+    for (const key of Object.keys(defaults) as PreferenceKey[]) {
+      const value = stored[key];
+      if (value !== undefined) apply(key, value);
+    }
+    if (generation === epoch) initialized = true;
+    return;
+  }
   const updated: Partial<Record<PreferenceKey, true>> = {};
   const unsubscribe = await events.uiCommand.listen(({ payload }) => {
     if (generation !== epoch) return;
@@ -228,6 +261,11 @@ export function dispose() {
 export async function set(key: PreferenceKey, next: string) {
   if (!initialized) {
     failed = true;
+    return;
+  }
+  if (!HAS_NATIVE_SETTINGS) {
+    writeLocal(key, next);
+    apply(key, next);
     return;
   }
   if (pending !== null || values[key] === next) return;
