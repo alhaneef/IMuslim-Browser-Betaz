@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Component } from "svelte";
   import * as m from "$shared/i18n/messages";
   import { formatHijriFirst } from "$shared/islamic/hijri";
   import type { IslamicKind } from "$features/newtab/lib/islamic-apps";
@@ -54,12 +55,8 @@
     {#await load(tab)}
       <p class="pending">{m.islamic_loading()}</p>
     {:then loaded}
-      {@const View = loaded.default}
-      {#if tab === "home"}
-        <View onopen={open} />
-      {:else}
-        <View />
-      {/if}
+      {@const View = loaded.default as Component<{ onopen?: (kind: string) => void }>}
+      <View onopen={tab === "home" ? open : undefined} />
     {:catch}
       <p class="pending">{m.islamic_corpus_unavailable()}</p>
     {/await}
