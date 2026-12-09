@@ -1,0 +1,98 @@
+# Worklog — IMuslim Browser Betaz
+
+Bismillah Ar-Rahman Ar-Raheem. Ash-hadu an laa ilaaha illa-Llah wahdaHu la sharika laH, wa ash-hadu anna Muhammadan Abduhu wa Rasooluh. Laa hawla wa laa quwwata illaa biLLAH. Astaghfirullaaha wa atoobu ilayh.
+
+All entries are dated Hijri-first (Gregorian in parentheses), fetched live per
+the Core Working Protocol.
+
+---
+
+## 29 Jumādá al-ākhirah 1448 AH (2026-12-09)
+
+- Established `Core_Working_Protocol.md` at the root: the adhkar-first binding
+  rules for every agent. First commit `649bd566aea3996f75d9b39e80affcd46566c2f2`
+  pushed and hash-verified on `origin/main`.
+- Merged the Zephium browser codebase cleanly (no fork; unrelated-history
+  merge preserving full history). Verified push `36f00ba0f26e094b4cf6e62e7eed6fead50f3c3d`.
+- Codebase survey: Rust workspace (Tauri 2, vendored tauri/wry/tao) + Svelte 5
+  frame (`app → features → session → domain → shared`); native intro sound in
+  `desktop/src/intro_sound.rs` (NSSound on macOS, PlaySoundW ADPCM on
+  Windows); new-tab sky in `frame/src/shared/sky` + `features/newtab`;
+  existing features preserved per protocol (tasks, notes, blocker, search,
+  and so on).
+- Live Hijri date source verified: api.aladhan.com gToH returned
+  29-06-1448 AH for 09-12-2026 (method HJCoSA).
+- Wrote `docs/islamic/PRODUCT-SPECS.md`: comprehensive, authoritative spec
+  (pillars, feature specs 3.1–3.10, architecture conformance, data/audio
+  authenticity policy, security, platform/releases, quality gates, slices
+  S1–S13, recorded defaults).
+- Opened this worklog.
+- **S1 — Islamic data foundation.** Bundled and verified corpora in
+  `frame/src/shared/islamic/data/` (Qur'an Uthmani + Sahih International,
+  6,236 ayat, pages 1–604; Sahih al-Bukhari 7,277; Sahih Muslim 7,459; Hisn
+  Muslim 132 categories, 267 entries), sha256 integrity manifest, loaders
+  that fail closed. Shared libraries: `hijri.ts` (Umm al-Qura via the
+  platform calendar; verified against the live aladhan reference),
+  `praytimes.ts` (classical solar arithmetic; verified within three minutes
+  of the live Makkah MWL reference), `daily.ts` (deterministic day pickers,
+  sky adhkar pools), `khatmah.ts` (plan, remaining, Azm escalation, mushaf
+  wrap), `corpus.ts` (integrity-verified loaders). 40 unit tests, all
+  passing. Gates: svelte-check 0 errors/0 warnings frame-wide; eslint clean;
+  prettier clean. Startup audio set bundled in `assets/sounds/islamic/`
+  (Alafasy Basmallah; al-Durayhim Tahlil + four adhkar; m4a and IMA-ADPCM
+  wav), durations recorded, attribution and manifest docs written.
+- Environment note: `knip` crashes with an oxc-parser buffer error on the
+  pristine tree in this sandbox (pre-existing; reproduced on a clean stash),
+  so the knip component of `frame run check` cannot run here; the other
+  components were run individually and pass.
+
+- **S2 — Startup adhkar (native).** `desktop/src/intro_sound.rs` removed and
+  replaced by `desktop/src/startup_adhkar.rs`: every launch opens with the
+  Bismillah, then the Tahlil, then one of three bundled adhkar (the longest
+  left out of the launch pool), played natively (NSSound / PlaySoundW, same
+  discipline as before: chrome can only ask, never supply). Onboarding keeps
+  its opening, so the first run does not hear the sequence twice. Verified:
+  rustfmt clean. Full clippy/tests and the bindings regeneration remain
+  host-blocked in this sandbox (the Linux host cannot build the vendored
+  GTK path, and the crypto crates' C build scripts cannot cross-compile to
+  the shipped targets); the exact commands for a supported host are recorded
+  below.
+- **S3 — The Islamic new tab.** The date line leads with the Hijri day
+  (`formatHijriFirst`). A dashboard strip above the foot shows the ayah of
+  the day, the hadith of the day, an adhkar for the moment, the next solah
+  with the user's Iqomah, the khatmah's remaining pages, and actions into
+  the five app surfaces: Qur'an (mushaf pages, khatmah sessions, Azm with a
+  typed-Bismillah release), Hadith (both Sahih collections, books and
+  search), Adhkar (occasions, counters, reminder configuration), Solah
+  (on-device times, conventions, per-prayer Iqomah, strict lock window),
+  and the Hijri calendar (month grid, white days). The sky carries drifting
+  Arabic adhkar whose tracks are computed from the same layout boxes as the
+  page, tested never to meet the name, the clock or the notch, day and
+  night sets, reduced-motion respected. All state is durable in the
+  native-backed preferences store. The surfaces load lazily, so the page's
+  own bundle stays under the repository's recorded budgets. Gates: the full
+  frame suite passes (211 files, 1,511 tests), svelte-check 0/0, eslint 0,
+  stylelint clean, and the production build succeeds for both entries.
+- Known follow-ups, honestly recorded: in-app recitation audio, native
+  notifications for reminders, and engine-level navigation gating for the
+  solah lock all need new IPC commands, whose bindings regeneration
+  (`cargo test -p zephium-desktop --locked export_typescript_bindings`)
+  must run on a supported host (Windows/macOS) per AGENTS.md; this sandbox
+  cannot build that crate for any target. The UI ships with no dead
+  controls: every control works today.
+
+- **S10 — Noor search.** An on-device engine over the bundled corpora:
+  inverted index + BM25, Arabic normalization (tashkeel stripped, alef/hamza
+  forms folded, ta marbuta and alef maqsura unified), whole-phrase bonus,
+  Qur'an weighted above equal matches; results surface grouped by corpus
+  with citations; sixth section of the Islamic surface. Tests pin measured
+  behavior. Gates: 1,520 tests pass, svelte-check 0/0, eslint clean,
+  production build succeeds.
+- **Release status** recorded in `release/README.md`: this Linux sandbox
+  cannot build the desktop crate for any target (GTK host path without
+  sudo; crypto crates' C build scripts for the shipped targets), so no EXE
+  or APK was produced and none is faked. The supported-host commands, the
+  free-signing recipe, and the repository's own hosted release workflows
+  are documented there; the Android port is specified but not begun.
+
+Bismillah Ar-Rahman Ar-Raheem. Laa hawla wa laa quwwata illaa biLLAH. Astaghfirullaaha wa atoobu ilayh.
