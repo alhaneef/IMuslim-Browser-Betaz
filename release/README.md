@@ -41,3 +41,24 @@ APK is a product port, not a build: it needs the Tauri v2 Android
 scaffolding and an Android engine path first. That work is specified
 (PRODUCT-SPECS section 7) but not begun, and no unsigned pretend-artifact
 is placed here.
+
+## Session status — 19 Jumada al-Awwal 1448 (09 December 2026)
+
+- **APK (local Linux)**: Android SDK cmdline-tools, platform-tools,
+  platforms;android-34 and build-tools;34.0.0 are installed locally and
+  verified; the frame production build emits the mobile page and its assets.
+  Remaining: the Gradle WebView project, its signed assembly and the
+  apksigner step; the recipe is exactly the one above.
+- **EXE (local Linux)**: cargo-xwin installs; the first build failed because
+  the toolchain was invoked with a stray subcommand (run
+  `cargo xwin build --release --target x86_64-pc-windows-msvc` as the cargo
+  subcommand, not `cargo-xwin xwin build`) and because the xwin SDK plus the
+  target tree need about 4 GB of free disk, more than remained. Free the
+  space, rerun as the cargo subcommand, then sign.
+- **Workflow release**: pending the artifacts above; push the release tag
+  only when both installables exist, then confirm the run and its signed
+  assets through the API before declaring anything released.
+- **Recitation audio, engine-level Solah Lock gating, native notification
+  raising**: native-tier, blocked on GTK development packages (no root in
+  this environment); the web-tier fallback (WebView-local settings, bundled
+  audio) is green and tested. The blockers are recorded in the worklog.

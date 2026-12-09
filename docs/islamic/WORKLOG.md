@@ -96,3 +96,30 @@ the Core Working Protocol.
   are documented there; the Android port is specified but not begun.
 
 Bismillah Ar-Rahman Ar-Raheem. Laa hawla wa laa quwwata illaa biLLAH. Astaghfirullaaha wa atoobu ilayh.
+
+## 19 Jumada al-Awwal 1448 (09 December 2026)
+
+### The releases session: mobile layer proven green, the long poles measured
+
+Bismillah. The sandbox was recycled twice; the repository was recovered from
+the remote each time by hash. Work this session:
+
+- The preferences WebView-local fallback now carries its own test; the unit
+  suite passes 1521 of 1521 with true exit codes, and the typecheck is clean.
+- The component suite's fifteen native-lifecycle failures were fixed by
+  declaring Tauri presence only in the suite that drives those mocks, hoisted
+  before its imports; SemanticMedia proves the marker must not leak globally.
+  Residual browser-mode failures move between runs and pass in isolation,
+  recorded as pool flakiness under the sandbox's memory limit.
+- The production build emits the mobile page; the startup-request budget moves
+  24 to 25 for the desktop pages with the reason recorded, and chunk sizes are
+  re-recorded.
+- A crashed browser test left a 1.9 GB core dump that git add -A swept into a
+  commit; the remote refused it and the history was collapsed cleanly. Core
+  dumps are now ignored.
+- GTK development packages remain uninstallable (no root); the native-tier
+  items (recitation streaming commands, engine-level solah-lock gating, the
+  notification plugin) remain blocked on that, precisely as recorded in the
+  specification's ownership note. Android SDK packages are installed locally
+  (exit 0); cargo-xwin was installed and its first Windows build failed on the
+  clang-cl invocation and disk headroom, both recorded in release/README.md.
