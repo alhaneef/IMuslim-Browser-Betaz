@@ -43,6 +43,7 @@ jobs:
     steps:
       - name: Require release secrets
         env:
+          RELEASE_TARGETS: ${{ vars.RELEASE_TARGETS }}
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
@@ -54,11 +55,15 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           missing=()
-          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY \
-            APPLE_TEAM_ID APPLE_API_ISSUER APPLE_API_KEY APPLE_API_KEY_PATH \
-            TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD; do
+          for name in TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD; do
             [[ -n "${!name}" ]] || missing+=("${name}")
           done
+          if [[ ",${RELEASE_TARGETS:-}," == *,macos,* ]]; then
+            for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY \
+              APPLE_TEAM_ID APPLE_API_ISSUER APPLE_API_KEY APPLE_API_KEY_PATH; do
+              [[ -n "${!name}" ]] || missing+=("${name}")
+            done
+          fi
           if (( ${#missing[@]} )); then
             echo "::error title=Missing release secrets::Add ${missing[*]} as repository Actions secrets (see .github/RELEASE.md)."
             exit 1
@@ -167,6 +172,7 @@ jobs:
 
   macos:
     name: macOS (Apple Silicon)
+    if: ${{ contains(vars.RELEASE_TARGETS, 'macos') }}
     needs: gate
     runs-on: macos-latest
     timeout-minutes: 90

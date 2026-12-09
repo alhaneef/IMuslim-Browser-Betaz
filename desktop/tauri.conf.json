@@ -68,7 +68,7 @@
     "active": true,
     "targets": "all",
     "publisher": "Zephium",
-    "copyright": "Copyright © 2026 Zephium",
+    "copyright": "Copyright \u00a9 2026 Zephium",
     "category": "Productivity",
     "shortDescription": "A fast, private browser with a built-in place to get work done.",
     "homepage": "https://zephium.app",
@@ -97,7 +97,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDYwNjc0MThEQzlFNEJGMTEKUldRUnYrVEpqVUZuWUVGVDVHekNib1B5VnQzSzBxWFZnNmlHUDFiNGFyWkdOejhGc0NLT3NVSUoK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI2QzA3MDAzQzRGNEEzODcKUldTSG8vVEVBM0RBSnBEL1VybTZ5QStEQnBJeHVqVzQ2OVJPVkNpU3ZyK2FvMmFObzNLRkptRmQK",
       "endpoints": [
         "https://github.com/zephium-browser/Zephium/releases/latest/download/latest.json"
       ]
