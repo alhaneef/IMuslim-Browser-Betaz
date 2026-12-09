@@ -8,6 +8,15 @@ import { retryImage, newTabImage } from "$session/newtab-background.svelte";
 import { emitNativeEvent } from "$shared/testing/native-events";
 import { resourceTestServer } from "$shared/testing/resources/server";
 import type { MediaImportV1_Deserialize } from "$shared/ipc/bindings";
+
+// This suite drives the native settings lifecycle against its own mocks;
+// the test host declares Tauri presence so the native path runs exactly
+// as the desktop serves it, rather than the WebView-local fallback other
+// component pages rely on.
+vi.hoisted(() => {
+  (globalThis as { __TAURI_INTERNALS__?: object }).__TAURI_INTERNALS__ = {};
+});
+
 import { loadNewTab } from "$features/newtab";
 import { loadSettings, handleNativeSection } from "$features/settings";
 

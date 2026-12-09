@@ -1,4 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+// The tests drive the native settings lifecycle; the host declares Tauri
+// presence before the module under test reads it.
+vi.hoisted(() => {
+  (globalThis as { __TAURI_INTERNALS__?: object }).__TAURI_INTERNALS__ = {};
+});
 const native = vi.hoisted(() => ({
   get: vi.fn(),
   shortcuts: vi.fn(),
@@ -320,4 +325,28 @@ describe("new-tab section reset", () => {
       preferences.dispose();
     },
   );
+});
+
+describe("preferences without a native settings store", () => {
+  it("serves the suite from the WebView's own storage", async () => {
+    delete (globalThis as { __TAURI_INTERNALS__?: object }).__TAURI_INTERNALS__;
+    const backing = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => backing.get(key) ?? null,
+      setItem: (key: string, value: string) => void backing.set(key, value),
+    });
+    backing.set("imuslim.preferences", JSON.stringify({ "islamic.khatmah": "plan-morning" }));
+    vi.resetModules();
+    const local = await import("../preferences.svelte");
+    await local.init();
+    expect(local.value("islamic.khatmah")).toBe("plan-morning");
+    await local.set("islamic.solah", "offset-20");
+    expect(JSON.parse(backing.get("imuslim.preferences") ?? "{}")).toMatchObject({
+      "islamic.solah": "offset-20",
+    });
+    expect(local.value("islamic.solah")).toBe("offset-20");
+    (globalThis as { __TAURI_INTERNALS__?: object }).__TAURI_INTERNALS__ = {};
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
 });

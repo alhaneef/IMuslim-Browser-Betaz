@@ -82,12 +82,11 @@ export type PreferenceKey = keyof typeof defaults;
 /** Whether the native settings store is present. The mobile host serves
  *  the suite without the desktop's IPC, so its settings live in the
  *  WebView's own storage: the same keys, a different backing. */
-const HAS_NATIVE_SETTINGS =
-  typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+const HAS_NATIVE_SETTINGS = "__TAURI_INTERNALS__" in globalThis;
 const LOCAL_SETTINGS = "imuslim.preferences";
 function readLocal(): Partial<Record<PreferenceKey, string>> {
   try {
-    return JSON.parse(window.localStorage.getItem(LOCAL_SETTINGS) ?? "{}") as Partial<
+    return JSON.parse(globalThis.localStorage.getItem(LOCAL_SETTINGS) ?? "{}") as Partial<
       Record<PreferenceKey, string>
     >;
   } catch {
@@ -98,7 +97,7 @@ function writeLocal(key: PreferenceKey, next: string) {
   try {
     const stored = readLocal();
     stored[key] = next;
-    window.localStorage.setItem(LOCAL_SETTINGS, JSON.stringify(stored));
+    globalThis.localStorage.setItem(LOCAL_SETTINGS, JSON.stringify(stored));
   } catch {
     // Storage unavailable: the setting stays for the session only.
   }
