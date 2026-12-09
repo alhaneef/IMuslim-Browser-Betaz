@@ -27,7 +27,7 @@ import java.nio.charset.StandardCharsets;
 public class MainActivity extends Activity {
 
     private static final String HOST = "imuslim.local";
-    private static final String START_PAGE = "/frame/mobile.html";
+    private static final String START_PAGE = "/mobile.html";
 
     private WebView web;
 
