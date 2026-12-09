@@ -28,3 +28,6 @@ __pycache__/
 .env
 .env.*
 *.local
+
+# Release signing material stays local; the public repo holds only signed artifacts.
+release/keystore/

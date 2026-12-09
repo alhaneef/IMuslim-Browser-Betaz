@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`Close`,r=((r={},i={})=>(i.locale??e(),t(4020,r)??n(r))),i=()=>`Islamic app sections`,a=((n={},r={})=>(r.locale??e(),t(4019,n)??i(n)));export{r as n,a as t};

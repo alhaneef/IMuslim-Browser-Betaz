@@ -1,0 +1,37 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.alhaneef.imuslim'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.alhaneef.imuslim'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        release {
+            def ksProps = rootProject.file('keystore.properties')
+            if (ksProps.exists()) {
+                def props = new Properties()
+                ksProps.withInputStream { props.load(it) }
+                storeFile rootProject.file(props.storeFile)
+                storePassword props.storePassword
+                keyAlias props.keyAlias
+                keyPassword props.keyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+}

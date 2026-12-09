@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`More actions`,r=((r={},i={})=>(i.locale??e(),t(1172,r)??n(r)));export{r as t};

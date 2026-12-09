@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`Add a column`,r=((r={},i={})=>(i.locale??e(),t(1039,r)??n(r))),i=()=>`New row`,a=((n={},r={})=>(r.locale??e(),t(1040,n)??i(n))),o=e=>`Column ${e?.number}`,s=((n,r={})=>(r.locale??e(),t(1038,n)??o(n))),c=()=>`Remove row`,l=((n={},r={})=>(r.locale??e(),t(1041,n)??c(n)));export{r as i,s as n,a as r,l as t};

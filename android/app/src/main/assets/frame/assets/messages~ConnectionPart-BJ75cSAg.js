@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=e=>`${e?.count} earlier calls`,r=((r,i={})=>(i.locale??e(),t(2813,r)??n(r))),i=()=>`1 earlier call`,a=((n={},r={})=>(r.locale??e(),t(2812,n)??i(n))),o=()=>`Starting…`,s=((n={},r={})=>(r.locale??e(),t(2814,n)??o(n)));export{a as n,r,s as t};

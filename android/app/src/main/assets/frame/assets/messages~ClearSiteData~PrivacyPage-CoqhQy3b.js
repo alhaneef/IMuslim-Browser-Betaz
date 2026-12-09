@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`Clear data`,r=((r={},i={})=>(i.locale??e(),t(644,r)??n(r))),i=()=>`A private window keeps nothing to clear.`,a=((n={},r={})=>(r.locale??e(),t(3917,n)??i(n)));export{r as n,a as t};

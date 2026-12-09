@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`Ayah of the day`,r=((r={},i={})=>(i.locale??e(),t(4025,r)??n(r))),i=()=>`The Hijri date`,a=((n={},r={})=>(r.locale??e(),t(4024,n)??i(n))),o=()=>`Next solah`,s=((n={},r={})=>(r.locale??e(),t(4029,n)??o(n))),c=e=>`${e?.name}`,l=((n,r={})=>(r.locale??e(),t(4030,n)??c(n)));export{r as i,s as n,a as r,l as t};

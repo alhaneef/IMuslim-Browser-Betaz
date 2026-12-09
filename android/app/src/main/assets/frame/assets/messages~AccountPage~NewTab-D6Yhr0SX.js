@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`Buy credits`,r=((r={},i={})=>(i.locale??e(),t(3779,r)??n(r)));export{r as t};

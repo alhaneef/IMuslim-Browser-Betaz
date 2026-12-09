@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=e=>`Line ${e?.line}`,r=((r,i={})=>(i.locale??e(),t(1091,r)??n(r))),i=e=>`Lines ${e?.from}–${e?.to}`,a=((n,r={})=>(r.locale??e(),t(1092,n)??i(n))),o=()=>`Notes`,s=((n={},r={})=>(r.locale??e(),t(1093,n)??o(n)));export{a as n,r,s as t};

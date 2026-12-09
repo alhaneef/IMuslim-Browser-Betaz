@@ -1,0 +1,1 @@
+function e(e){return e?{contextElement:e,getBoundingClientRect(){let t=e.getBoundingClientRect(),n=parseFloat(getComputedStyle(e).scale);if(!n||n===1)return t;let r=t.width/n,i=t.height/n;return new DOMRect(t.x+(t.width-r)/2,t.y+(t.height-i)/2,r,i)}}:null}export{e as t};

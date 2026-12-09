@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`Your browsing history belongs here`,r=((r={},i={})=>(i.locale??e(),t(362,r)??n(r))),i=()=>`Pages you visit are listed here so you can find your way back.`,a=((n={},r={})=>(r.locale??e(),t(1245,n)??i(n)));export{r as n,a as t};

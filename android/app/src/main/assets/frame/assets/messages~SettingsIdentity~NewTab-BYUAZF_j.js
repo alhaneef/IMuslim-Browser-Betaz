@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`Sign in`,r=((r={},i={})=>(i.locale??e(),t(3329,r)??n(r)));export{r as t};

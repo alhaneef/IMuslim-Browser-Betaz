@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`Time settings`,r=((r={},i={})=>(i.locale??e(),t(3233,r)??n(r))),i=()=>`This week`,a=((n={},r={})=>(r.locale??e(),t(796,n)??i(n))),o=()=>`Today`,s=((n={},r={})=>(r.locale??e(),t(671,n)??o(n)));export{a as n,r,s as t};

@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`Close tab`,r=((r={},i={})=>(i.locale??e(),t(10,r)??n(r))),i=()=>`New tab`,a=((n={},r={})=>(r.locale??e(),t(2,n)??i(n)));export{r as n,a as t};
