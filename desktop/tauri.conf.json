@@ -97,7 +97,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI2QzA3MDAzQzRGNEEzODcKUldTSG8vVEVBM0RBSnBEL1VybTZ5QStEQnBJeHVqVzQ2OVJPVkNpU3ZyK2FvMmFObzNLRkptRmQK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENGRTM3ODYzNzgzNUNBOUIKUldTYnlqVjRZM2pqenlzR1hHWjJOZmRhb0JMWVJCR2lwL1NlRTdTNjFBeGcxVVZoTUo3Qis4RkIK",
       "endpoints": [
         "https://github.com/zephium-browser/Zephium/releases/latest/download/latest.json"
       ]
