@@ -62,3 +62,15 @@ is placed here.
   raising**: native-tier, blocked on GTK development packages (no root in
   this environment); the web-tier fallback (WebView-local settings, bundled
   audio) is green and tested. The blockers are recorded in the worklog.
+
+## The Android APK — built and signed locally (09 December 2026)
+
+`IMuslim-Browser-v1.0.0.apk` (9.45 MB) was assembled on this Linux machine
+with Gradle 8.7 and AGP 8.5.0, signed with the locally held release keystore,
+and verified by `apksigner verify --print-certs` (SHA-256
+`7aa33e1f96502f206fd789805552f80b1acdc6f7fa150f5525bc3a6304b5ec33`). The
+Gradle project lives in `android/`: a dependency-free WebView host that
+serves the whole frame — every page and feature, nothing removed — from the
+app's assets under the secure `https://imuslim.local` origin, with rotation
+handled in-activity so khatmah position and the Solah Lock never reset. The
+keystore stays out of the repository; only the signed artifact is published.
