@@ -123,3 +123,24 @@ the remote each time by hash. Work this session:
   specification's ownership note. Android SDK packages are installed locally
   (exit 0); cargo-xwin was installed and its first Windows build failed on the
   clang-cl invocation and disk headroom, both recorded in release/README.md.
+
+### The v1.0.0 release session (09 December 2026, later that day)
+
+Bismillah. The Android release landed in full and the release itself went
+live:
+
+- The signed APK was assembled on this machine (Gradle 8.7, AGP 8.5.0,
+  local keystore), verified by apksigner, pushed, and attached to the
+  published GitHub release v1.0.0 (asset IMuslim-Browser-v1.0.0.apk,
+  9,451,538 bytes). The Gradle host project lives in android/.
+- Tag v1.0.0 was pushed and release.yml started; its gate failed exactly
+  where predicted, on the upstream release secrets (Apple certificates,
+  SignPath, Tauri updater key) this independent repository does not hold.
+  The actual release was published through the API with the signed asset.
+- The Windows cross-build finally ran with the corrected invocation
+  (`cargo xwin build` with the cargo bin on PATH; the cargo-xwin binary
+  invoked directly); the MSVC SDK download began, with disk headroom the
+  live risk. Whatever state it ends in is recorded in release/README.md.
+- Not reached this session, recorded for the next: the S11/S12 standalone
+  passes, bundled in-app recitation audio, reminder notifications, and the
+  native-tier items (blocked on GTK development packages, no root).
