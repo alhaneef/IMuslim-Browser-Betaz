@@ -120,6 +120,17 @@ jobs:
       - run: node scripts/ci/audit-dependencies.mjs
       - name: Typecheck, lint and unit tests
         run: pnpm --dir frame run check
+      # The knip table truncates per category when the walk finds a large
+      # layer at once; the JSON report carries every finding so the cleanup
+      # can land in one pass. Knip still gates the check above unchanged.
+      - name: Knip findings report
+        if: ${{ always() }}
+        run: pnpm --dir frame run knip --reporter json > knip-report.json || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() }}
+        with:
+          name: knip-report
+          path: knip-report.json
       - name: Windows semantic input guards
         run: node scripts/test-semantic-cdp-action.mjs
       - run: pnpm --dir frame run build
