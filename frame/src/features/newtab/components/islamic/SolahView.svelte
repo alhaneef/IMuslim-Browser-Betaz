@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { SolahPrayer } from "$shared/islamic";
   import { onMount } from "svelte";
   import * as m from "$shared/i18n/messages";
   import Button from "$shared/ui/Button";
@@ -17,8 +18,7 @@
     nextSolah,
     todayTimes,
     type SolahConfig,
-    type SolahPrayer,
-  } from "../../lib/islamic-state.svelte";
+    } from "../../lib/islamic-state.svelte";
 
   let config = $state(solahConfig());
   let savedNote = $state("");

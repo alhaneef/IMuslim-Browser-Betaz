@@ -56,7 +56,6 @@ export {
   sessionsForDay,
   type KhatmahLogEntry,
   type KhatmahPlan,
-  type SessionKey,
 } from "./khatmah";
 export {
   BISMILLAH_TRACK,
@@ -74,7 +73,6 @@ export {
   refreshNotificationPermission,
   requestNotificationPermission,
   setNotificationHost,
-  type NotificationHost,
 } from "./notify.svelte";
 export {
   LOCK_GRACE,
@@ -83,7 +81,5 @@ export {
   lockMinute,
   reminderDue,
   reminderMinute,
-  type NextSolah,
-  type SolahConfig,
   type SolahPrayer,
 } from "./solah";

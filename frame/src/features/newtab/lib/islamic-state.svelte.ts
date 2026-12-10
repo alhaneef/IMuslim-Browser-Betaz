@@ -33,7 +33,6 @@ import {
   reminderMinute,
   type NextSolah,
   type SolahConfig,
-  type SolahPrayer,
 } from "$shared/islamic/solah";
 
 /** The solah configuration and the lock and reminder arithmetic live in
@@ -47,7 +46,6 @@ export {
   reminderMinute,
   type NextSolah,
   type SolahConfig,
-  type SolahPrayer,
 };
 
 export const KHATMAH_DEFAULT: KhatmahPlan = {
