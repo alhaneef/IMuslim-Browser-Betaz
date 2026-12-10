@@ -21,13 +21,7 @@ export {
   type HadithText,
   type QuranText,
 } from "./daily";
-export {
-  MUSHAF_PAGES,
-  azmEscalation,
-  remainingToday,
-  type KhatmahLogEntry,
-  type KhatmahPlan,
-} from "./khatmah";
+export { MUSHAF_PAGES, remainingToday, type KhatmahLogEntry, type KhatmahPlan } from "./khatmah";
 export {
   RECITATION_ATTRIBUTION,
   bundledRecitationFor,
