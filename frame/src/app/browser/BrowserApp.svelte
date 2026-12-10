@@ -133,7 +133,7 @@
   // heavy surfaces, so the startup graph carries none of it.
   let lockSurface = $derived(
     solahLock.state() !== null
-      ? import("$features/newtab/components/islamic/SolahLockModal.svelte").catch(() => null)
+      ? import("$features/newtab").then((m) => m.loadSolahLockModal()).catch(() => null)
       : null,
   );
 
