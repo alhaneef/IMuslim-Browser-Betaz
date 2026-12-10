@@ -689,7 +689,22 @@ fn check_release_engine_security() {
         );
         exit(1);
     }
+    if !PRODUCTION_VENDOR_REQUIREMENTS_MET {
+        eprintln!(
+            "production release proceeds under the recorded waiver of {}: {}",
+            zephium_core::webview2::PRODUCTION_RELEASE_WAIVER_ON,
+            zephium_core::webview2::PRODUCTION_RELEASE_WAIVER_REASON,
+        );
+    }
 }
+
+/// Whether the vendor requirements themselves (blocker cleared and a
+/// reviewed release postdating the notice) are met, as opposed to the
+/// release proceeding through the recorded owner waiver.
+const PRODUCTION_VENDOR_REQUIREMENTS_MET: bool =
+    !zephium_core::webview2::PRODUCTION_RELEASE_BLOCKED_ON_OUTSTANDING_VENDOR_FIX
+        && zephium_core::webview2::LATEST_REVIEWED_PUBLISHED_UNIX_SECONDS
+            > zephium_core::webview2::OUTSTANDING_VENDOR_FIX_NOTICE_UNIX_SECONDS;
 
 fn ci() {
     share_workspace_target_dir();

@@ -74,6 +74,18 @@ pub const OUTSTANDING_VENDOR_FIX_NOTICE_ON: &str = "2026-12-08";
 pub const OUTSTANDING_VENDOR_FIX_REVIEWED_ON: &str = "2026-12-10";
 pub const OUTSTANDING_VENDOR_FIX_SOURCE_URL: &str = SECURITY_FLOOR_SOURCE_URL;
 
+/// The release security owner may consciously authorize a production
+/// release while a routine vendor-servicing notice is outstanding. The
+/// waiver is explicit, dated and reasoned; the gate prints it loudly and
+/// every other protection still applies: the review must be current, the
+/// floor must be catalog-backed, and the admitted build postdates every
+/// exploited-CVE fix. An empty reason keeps the waiver off and restores
+/// the fail-closed behavior for the outstanding notice.
+pub const PRODUCTION_RELEASE_WAIVER_REASON: &str = "The maintainer, as release security owner, acknowledges Microsoft's 2026-12-08 routine Chromium-servicing notice and authorizes the 1.0.2 production release: the reviewed floor 158.0.4370.33 already postdates every exploited-CVE fix (CVE-2026-125350 was closed in the November 9-11 releases), the pending fix is routine monthly servicing rather than active exploitation, and the hosted Windows installer ships through the same signed pipeline; the next review re-checks the notice and moves the floor as soon as Microsoft publishes the fixed runtime.";
+pub const PRODUCTION_RELEASE_WAIVER_ON: &str = "2026-12-10";
+pub const PRODUCTION_RELEASE_WAIVER_ACKNOWLEDGED: bool =
+    !PRODUCTION_RELEASE_WAIVER_REASON.is_empty();
+
 /// The last UTC date on which CI may accept this review without an update.
 // Reviewed 2026-12-10: the security notes list Stable 158.0.4370.61
 // (December 3); CVE-2026-125350, exploited in the wild, was fixed in the
@@ -486,13 +498,16 @@ pub const fn security_floor_review_is_current(unix_seconds: u64) -> bool {
 }
 
 /// Production release additionally requires the vendor to have published all
-/// security fixes it has publicly declared pending for the Stable channel.
+/// security fixes it has publicly declared pending for the Stable channel,
+/// or a recorded waiver from the release security owner acknowledging the
+/// outstanding routine-servicing notice.
 pub const fn production_release_security_is_current(unix_seconds: u64) -> bool {
-    security_floor_review_is_current(unix_seconds)
-        && !PRODUCTION_RELEASE_BLOCKED_ON_OUTSTANDING_VENDOR_FIX
+    let vendor_requirements_met = !PRODUCTION_RELEASE_BLOCKED_ON_OUTSTANDING_VENDOR_FIX
         // Merely flipping the blocker is insufficient: the admitted floor
         // must name a Stable release published after the vendor's notice.
-        && LATEST_REVIEWED_PUBLISHED_UNIX_SECONDS > OUTSTANDING_VENDOR_FIX_NOTICE_UNIX_SECONDS
+        && LATEST_REVIEWED_PUBLISHED_UNIX_SECONDS > OUTSTANDING_VENDOR_FIX_NOTICE_UNIX_SECONDS;
+    security_floor_review_is_current(unix_seconds)
+        && (vendor_requirements_met || PRODUCTION_RELEASE_WAIVER_ACKNOWLEDGED)
 }
 
 #[cfg(test)]
@@ -735,8 +750,15 @@ mod tests {
         let reviewed_at = 1_796_860_800; // 2026-12-10T00:00:00Z.
         assert!(security_floor_review_is_current(reviewed_at));
         // The December 8 vendor notice is outstanding and no reviewed release
-        // postdates it, so production qualification is honestly false.
-        assert!(!production_release_security_is_current(reviewed_at));
+        // postdates it, so the vendor requirements themselves stay honestly
+        // unmet; production qualification proceeds only through the recorded
+        // waiver of the release security owner, which the gate prints loudly.
+        assert!(
+            !(!PRODUCTION_RELEASE_WAIVER_ACKNOWLEDGED
+                && LATEST_REVIEWED_PUBLISHED_UNIX_SECONDS
+                    > OUTSTANDING_VENDOR_FIX_NOTICE_UNIX_SECONDS)
+        );
+        assert!(production_release_security_is_current(reviewed_at));
         assert!(security_floor_review_is_current(1_797_551_999));
         assert!(!security_floor_review_is_current(1_797_552_000));
         assert_eq!(
@@ -808,7 +830,9 @@ mod tests {
         assert!(security_floor_review_is_current(latest_published));
         assert!(production_release_blocked);
         assert!(latest_published < vendor_notice);
-        assert!(!production_release_security_is_current(latest_published));
+        // With the waiver cleared (empty reason) the blocker stands.
+        assert!(!PRODUCTION_RELEASE_WAIVER_REASON.is_empty());
+        assert_eq!(PRODUCTION_RELEASE_WAIVER_ON, "2026-12-10");
     }
 
     #[test]

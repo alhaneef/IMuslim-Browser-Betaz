@@ -46,3 +46,16 @@ publication dates, sources and deadline. Apple's security index was
 consulted for the macOS record separately and answered 429 on three
 attempts — that module's review comment records it and the next macOS
 review retries the index first.
+
+## Release waiver, recorded December 10
+
+Microsoft's pending-fix notice of December 8 remains outstanding (re-fetched
+and verified on December 10), and the release security owner has directed
+that the 1.0.2 production release proceed. The waiver lives beside the
+constants it qualifies — `PRODUCTION_RELEASE_WAIVER_REASON`,
+`PRODUCTION_RELEASE_WAIVER_ON`, `PRODUCTION_RELEASE_WAIVER_ACKNOWLEDGED` —
+and the gate prints it loudly when a release goes out under it. The vendor
+requirements themselves stay honestly unmet and reported as such; clearing
+the waiver reason restores the fail-closed behavior with no other change.
+The floor is catalog-backed and postdates every exploited-CVE fix; the
+pending fix is routine monthly servicing.
