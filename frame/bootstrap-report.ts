@@ -146,10 +146,13 @@ export function bootstrapReport(pages: readonly Page[]): Plugin {
         // gap-fill slices the spec completes: the recitation controls on
         // the reading view and the dashboard's ayah card, the tasks zone,
         // and the reminder settings — each a small chunk the unified
-        // mobile page shares. Mini keeps its own light cap. Recorded here
-        // so the growth stays visible.
+        // mobile page shares. It moves 34 to 39 with the WebView engine: the
+        // local tab graph, its navigation resolver and the page stage that a
+        // plain WebView host needs at startup, shared by the mobile entry.
+        // Mini keeps its own light cap. Recorded here so the growth stays
+        // visible.
         const startupLimit =
-          name === "mini" ? 25 : name === "browser" || name === "mobile" ? 34 : 30;
+          name === "mini" ? 25 : name === "browser" || name === "mobile" ? 39 : 30;
         if (root.surface && visited.size + css.size > startupLimit) {
           this.error(
             `${name} startup requests exceed the native asset budget: ${visited.size + css.size} (limit ${startupLimit})`,

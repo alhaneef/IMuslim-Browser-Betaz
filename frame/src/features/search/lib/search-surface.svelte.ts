@@ -7,7 +7,9 @@ import * as m from "$shared/i18n/messages";
 import type { PanelState, SearchResult, ToolKind } from "$shared/ipc/bindings";
 import { commands } from "$shared/ipc/bindings";
 import { events } from "$shared/ipc/native-events";
+import { HAS_NATIVE_ENGINE } from "$shared/platform";
 import { settle } from "$domain/operations";
+import { tabs, webEngine } from "$domain/tabs";
 import { createSearchController, type SearchSnapshot } from "./search-controller";
 import { calculate, type Calculation } from "./calculator";
 import {
@@ -17,6 +19,28 @@ import {
   resultSection,
   type ResultSection,
 } from "./search-model";
+
+/** The row the WebView engine stands in for native's own answer: whatever is
+ *  typed goes to the address the engine resolves, so the field keeps its
+ *  whole behaviour where the results themselves cannot exist. */
+const WEB_ROW_ID = "web-search";
+
+function webRow(query: string): SurfaceRow {
+  return {
+    id: WEB_ROW_ID,
+    title: query,
+    section: "search",
+    result: {
+      kind: "search",
+      title: query,
+      detail: "",
+      icon: null,
+      action: { type: "OpenUrl", url: webEngine.searchUrl(query) },
+    },
+    tool: null,
+    icon: null,
+  };
+}
 
 export type Destination = {
   kind: ToolKind;
@@ -146,6 +170,9 @@ export function createSearchSurface(options: {
           },
         ]
       : []),
+    // The engine's own answer for what was typed, leading the list the way
+    // native's search row does, and only where no native answer can come.
+    ...(!HAS_NATIVE_ENGINE && anchored && query.trim() ? [webRow(query.trim())] : []),
     // Editing a page's address, that page is no destination of its own.
     ...results
       .filter(
@@ -253,6 +280,19 @@ export function createSearchSurface(options: {
       options.onTool(row.tool);
       return;
     }
+    // The WebView engine answers at the domain tier: the row's address — or
+    // the typed line, for the row that stands for native's own answer — is
+    // resolved like an address-bar submit, and the projection carries the
+    // rest. There is no command to settle here.
+    if (!HAS_NATIVE_ENGINE) {
+      if (!anchored || !options.tabId) return;
+      const action = row.result?.action;
+      const target = action?.type === "OpenUrl" && action.url ? action.url : query;
+      if (target.trim()) tabs.navigate(options.tabId, target);
+      fulfilled = true;
+      open = false;
+      return;
+    }
     const expected = controller?.context();
     if (!row.result || !expected) return;
     // A mini window's launcher opens only in the foreground, as native does.
@@ -288,9 +328,10 @@ export function createSearchSurface(options: {
 
   /** Runs now when the visible rows answer the current query, otherwise waits
    *  for the answer rather than doing nothing. */
-  /** A destination, a capture or an answer does not depend on native. */
+  /** A destination, a capture or an answer does not depend on native. The
+   *  engine's own row does not either: its address is already resolved. */
   const local = (row: SurfaceRow) =>
-    !!row.tool || row.id === CAPTURE_ID || row.id === CALCULATION_ID;
+    !!row.tool || row.id === CAPTURE_ID || row.id === CALCULATION_ID || row.id === WEB_ROW_ID;
 
   function activate(row: SurfaceRow, background = false) {
     background = foregroundOnly(background);
@@ -550,6 +591,9 @@ export function createSearchSurface(options: {
       .then(() => {
         if (disposed) return;
         listening = true;
+        // The engine answers rows itself; native's search session never
+        // starts, so nothing waits on a context it cannot grant.
+        if (!HAS_NATIVE_ENGINE) return;
         if (anchored || context) return initialize();
       })
       .catch(() => {

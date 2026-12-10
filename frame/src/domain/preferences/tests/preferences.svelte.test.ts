@@ -30,6 +30,11 @@ vi.mock("$shared/platform", async (original) => ({
   get IS_WINDOWS() {
     return platform.IS_WINDOWS;
   },
+  // Read live, as the real module does, so a suite that deletes the native
+  // surface and re-imports sees the store-less path.
+  get HAS_NATIVE_ENGINE() {
+    return "__TAURI_INTERNALS__" in globalThis;
+  },
 }));
 vi.mock("$domain/operations", () => ({ settle: native.settle }));
 vi.mock("$shared/ipc/native-events", () => ({ events: { uiCommand: { listen: native.listen } } }));

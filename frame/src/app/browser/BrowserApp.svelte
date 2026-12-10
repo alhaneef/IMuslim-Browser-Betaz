@@ -9,7 +9,7 @@
   import * as sidebar from "$session/sidebar-mode.svelte";
   import { Dividers } from "$features/split";
   import { commands } from "$shared/ipc/bindings";
-  import { IS_MAC } from "$shared/platform";
+  import { IS_MAC, HAS_NATIVE_ENGINE } from "$shared/platform";
   import { blocker } from "$domain/blocker";
   import { extensions } from "$domain/extensions";
   import { favicons } from "$domain/favicons";
@@ -46,9 +46,13 @@
     if (mode === "default" || mode === "compact" || mode === "hidden")
       untrack(() => sidebar.adoptMode(mode));
     // The same chrome fits a phone: on a narrow first run, before any
-    // stored preference exists, the sidebar adopts its compact shape so
-    // the window fits the viewport. A stored choice always wins.
-    else if (window.innerWidth <= 720) untrack(() => sidebar.adoptMode("compact"));
+    // stored preference exists, the sidebar adopts the shape the host can
+    // present — the WebView's overlay column, the desktop's compact rail —
+    // so the window fits the viewport. A stored choice always wins.
+    else if (window.innerWidth <= 720)
+      untrack(() =>
+        HAS_NATIVE_ENGINE ? sidebar.adoptMode("compact") : sidebar.adoptMode("hidden"),
+      );
   });
 
   $effect(() => {
@@ -224,6 +228,12 @@
         // Resolve style/layout synchronously before admitting native reveal.
         void document.documentElement.getBoundingClientRect();
         void getComputedStyle(document.body).backgroundColor;
+        // Without the native surface there is no startup gate to admit the
+        // reveal, and no native window to wait for: lift the cascade here.
+        if (!HAS_NATIVE_ENGINE) {
+          motion.reveal();
+          return;
+        }
         if (!(await commands.uiReady())) {
           throw new Error("native startup gate rejected UI");
         }

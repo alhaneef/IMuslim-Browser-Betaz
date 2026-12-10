@@ -2,10 +2,12 @@ import { listenAll } from "$shared/lib/lifecycle";
 import { forgetDrafts } from "$shared/lib/drafts";
 import { flushSync } from "svelte";
 import type { ItemsState, SpaceLookInputV1, TabMenuContext, TabView } from "$shared/ipc/bindings";
-import { settle } from "$domain/operations";
+import { settle, type Settlement } from "$domain/operations";
 import { commands } from "$shared/ipc/bindings";
 import { events } from "$shared/ipc/native-events";
+import { HAS_NATIVE_ENGINE } from "$shared/platform";
 import { solahLock } from "$domain/solah-lock";
+import * as webEngine from "./webview-engine";
 import { TabProjectionModel } from "./tabs-model";
 
 const model = new TabProjectionModel();
@@ -73,6 +75,15 @@ async function initialize(generation: number) {
   };
   initialized = true;
 
+  // Without the native engine surface the WebView engine owns the graph: it
+  // publishes the first snapshot through the very listeners installed above,
+  // and every intent below is served locally. Nothing here waits on commands
+  // that cannot answer.
+  if (!HAS_NATIVE_ENGINE) {
+    webEngine.start();
+    return;
+  }
+
   // A cold first run can outrace Tauri setup. Preserve the bounded bootstrap
   // retry while allowing disposal to cancel further attempts.
   for (let attempt = 0; attempt < 20 && generation === lifecycle; attempt += 1) {
@@ -113,18 +124,26 @@ export function dispose() {
   unlisten = null;
 }
 
-export const open = () => {
+export const open = (): string | undefined => {
   // The solah gate stands in the funnel itself: while a lock is held, a
   // new navigation is refused here, at the tier every frame-side intent
   // passes, not merely hidden in a view (PRODUCT-SPECS 3.5, 6).
   if (solahLock.gate()) {
     solahLock.hold(null);
-    return;
+    return undefined;
   }
+  if (!HAS_NATIVE_ENGINE) return webEngine.open();
   void commands.tabsOpen();
+  return undefined;
 };
-export const activate = (id: string) => void commands.tabsActivate(id);
-export const close = (id: string) => void commands.tabsClose(id);
+export const activate = (id: string) => {
+  if (!HAS_NATIVE_ENGINE) return webEngine.activate(id);
+  void commands.tabsActivate(id);
+};
+export const close = (id: string) => {
+  if (!HAS_NATIVE_ENGINE) return webEngine.close(id);
+  void commands.tabsClose(id);
+};
 /** The window's one tab, with nothing open in it yet. Closing it would only
  *  put another empty tab in its place, so it offers no close. */
 export const loneNewTab = (id: string) => {
@@ -139,6 +158,7 @@ export const navigate = (id: string, input: string) => {
     solahLock.hold(input);
     return;
   }
+  if (!HAS_NATIVE_ENGINE) return webEngine.navigate(id, input);
   void commands.tabsNavigate(id, input);
 };
 
@@ -148,10 +168,23 @@ const onActive = (fn: (id: string) => void) => () => {
 };
 
 /** Mutes or unmutes a tab; the projected tab says what native applied. */
-export const setMuted = (id: string, muted: boolean) => settle(commands.tabSetMuted(id, muted));
-export const reloadActive = onActive((id) => void commands.tabsReload(id));
-export const backActive = onActive((id) => void commands.tabsBack(id));
-export const forwardActive = onActive((id) => void commands.tabsForward(id));
+export const setMuted = (id: string, muted: boolean): Promise<Settlement> => {
+  // The local frame tracks no audio state, so a mute is honestly nothing.
+  if (!HAS_NATIVE_ENGINE) return Promise.resolve({ outcome: "no_op", disposition: null });
+  return settle(commands.tabSetMuted(id, muted));
+};
+export const reloadActive = onActive((id) => {
+  if (!HAS_NATIVE_ENGINE) return webEngine.reload(id);
+  void commands.tabsReload(id);
+});
+export const backActive = onActive((id) => {
+  if (!HAS_NATIVE_ENGINE) return webEngine.back(id);
+  void commands.tabsBack(id);
+});
+export const forwardActive = onActive((id) => {
+  if (!HAS_NATIVE_ENGINE) return webEngine.forward(id);
+  void commands.tabsForward(id);
+});
 export const split = (other: string) => void commands.tabsSplit(other);
 export const unsplit = () => void commands.tabsUnsplit();
 export const inSplit = (id: string) => state.split_group?.members.includes(id) ?? false;

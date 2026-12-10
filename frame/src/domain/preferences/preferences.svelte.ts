@@ -3,7 +3,7 @@ import type { SearchShortcut } from "$shared/ipc/bindings";
 import { commands } from "$shared/ipc/bindings";
 import { events } from "$shared/ipc/native-events";
 import { settle } from "$domain/operations";
-import { IS_MAC, IS_WINDOWS } from "$shared/platform";
+import { HAS_NATIVE_ENGINE, IS_MAC, IS_WINDOWS } from "$shared/platform";
 
 const defaults = {
   appearance: "system",
@@ -85,7 +85,7 @@ export type PreferenceKey = keyof typeof defaults;
 /** Whether the native settings store is present. The mobile host serves
  *  the suite without the desktop's IPC, so its settings live in the
  *  WebView's own storage: the same keys, a different backing. */
-const HAS_NATIVE_SETTINGS = "__TAURI_INTERNALS__" in globalThis;
+const HAS_NATIVE_SETTINGS = HAS_NATIVE_ENGINE;
 const LOCAL_SETTINGS = "imuslim.preferences";
 function readLocal(): Partial<Record<PreferenceKey, string>> {
   try {

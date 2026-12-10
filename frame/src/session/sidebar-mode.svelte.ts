@@ -1,6 +1,8 @@
 import { commands } from "$shared/ipc/bindings";
 import { settle } from "$domain/operations";
 import { observe } from "$shared/lib/observe";
+import { HAS_NATIVE_ENGINE } from "$shared/platform";
+import { preferences } from "$domain/preferences";
 
 /** Compact is the rail that Work, Tasks and tools put the column into; the
  *  shape a person picks is expanded or hidden. */
@@ -130,6 +132,10 @@ export function resolveDragWidth(value: number): { mode: SidebarMode; expanded: 
 function publish(travel = false) {
   resizeRevision++;
   if (drag) cancelSidebarResize();
+  // Without the native layout there is no width to tell; the column's own
+  // styles are the whole presentation, and the shape persists as a
+  // preference below.
+  if (!HAS_NATIVE_ENGINE) return;
   const width = effectiveWidth();
   void commands.sidebarSetWidth(width, travel, resizeRevision);
   void commands.sidebarSetHidden(isHidden());
@@ -272,6 +278,12 @@ let saving: { mode: SidebarMode; timer: ReturnType<typeof setTimeout> } | null =
 function save(next: SidebarMode) {
   if (saving) clearTimeout(saving.timer);
   saving = { mode: next, timer: setTimeout(() => (saving = null), 2000) };
+  // The WebView host keeps the shape in its own settings store, under the
+  // same key the native store keeps it.
+  if (!HAS_NATIVE_ENGINE) {
+    void preferences.set(MODE_SETTING, next);
+    return;
+  }
   void commands.settingSet(MODE_SETTING, next);
 }
 
@@ -345,6 +357,17 @@ export function toggleMode() {
  */
 export async function init(): Promise<void> {
   installResizeListener();
+  // The WebView host keeps the shape in its own settings store, under the
+  // same key; the width stays where the store has none to keep.
+  if (!HAS_NATIVE_ENGINE) {
+    const stored = preferences.value(MODE_SETTING);
+    if (stored === "compact" || stored === "hidden") {
+      mode = chosen(stored);
+      desiredMode = mode;
+    }
+    publish();
+    return;
+  }
   try {
     const [stored, width] = await Promise.all([
       commands.settingGet(MODE_SETTING).catch(() => null),

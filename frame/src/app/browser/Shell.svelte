@@ -13,6 +13,7 @@
   import { commands, type TabView } from "$shared/ipc/bindings";
   import { newTabImage } from "$session/newtab-background.svelte";
   import SkyLight from "./SkyLight.svelte";
+  import WebStage from "./WebStage.svelte";
   import RenderBoundary from "$shared/ui/RenderBoundary";
   import { loadClearSiteData, loadSettings } from "$features/settings";
   import { EssentialTile } from "$features/essentials";
@@ -34,11 +35,19 @@
   import { selectionGlide } from "$features/tabs";
   import * as tabDrag from "$session/tab-drag.svelte";
   import { requestTab } from "$session/work-tab.svelte";
-  import { expanded as sidebarWidth, expandBriefly } from "$session/sidebar-mode.svelte";
+  import {
+    expanded as sidebarWidth,
+    expandBriefly,
+    isHidden as sidebarAway,
+    setMode as adoptSidebarMode,
+  } from "$session/sidebar-mode.svelte";
   import { uiCommands as ui } from "$domain/ui-commands";
   import { untrack, type Component, type Snippet } from "svelte";
   import { clearRequest } from "$domain/site-data";
   import { BlockerShield, HidingBar, hideElements, toggleSiteProtection } from "$features/blocker";
+  import { HAS_NATIVE_ENGINE } from "$shared/platform";
+  import { SidebarLeftIcon } from "@hugeicons/core-free-icons";
+  import Icon from "$shared/ui/Icon";
 
   import { onDestroy, onMount, tick } from "svelte";
   import Button from "$shared/ui/Button";
@@ -437,6 +446,23 @@
     if (inWork) requestTab(id);
     else tabs.activate(id);
   }
+
+  // Without the native engine surface the stage's pages are the local
+  // frames of WebStage, and the chrome carries the phone's own habits: on a
+  // narrow viewport the column rides over the page as an overlay that this
+  // chrome itself opens and closes — there is no native pointer at the edge
+  // to bring it back.
+  const webviewFallback = !HAS_NATIVE_ENGINE;
+  let narrow = $state(false);
+  $effect(() => {
+    const query = window.matchMedia("(width <= 720px)");
+    const apply = () => (narrow = query.matches);
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  });
+  let overlayShown = $derived(webviewFallback && narrow && !sidebarAway());
+  let activeWebTab = $derived(tabs.activeTab());
 </script>
 
 <svelte:window onkeydowncapture={escapeSplit} />
@@ -459,6 +485,7 @@
   data-zephium-active-tab={tabs.activeId() ?? ""}
   data-zephium-surface={browserPage.currentPage() ?? "browse"}
   data-private={incognito || undefined}
+  data-webview-fallback={webviewFallback || undefined}
 >
   {#if !newTabImage()}<SkyLight shown={skyShown} />{/if}
   <Sidebar
@@ -621,6 +648,27 @@
           />{/snippet}</LazyView
       >{/snippet}</Sidebar
   >
+  {#if overlayShown}
+    <!-- The overlay's own tap-away: everything but the column puts it back
+         under the page, the way the hidden card is put away elsewhere. -->
+    <button
+      class="mobile-overlay-close"
+      aria-label={m.ui_compact_mode()}
+      tabindex="-1"
+      onclick={() => adoptSidebarMode("hidden")}
+    ></button>
+  {/if}
+  {#if webviewFallback && sidebarAway()}
+    <!-- There is no native pointer at the window's edge in a WebView host,
+         so the column put away keeps its own tab at the edge to come back. -->
+    <button
+      class="mobile-sidebar-open"
+      aria-label={m.webview_local_show_tabs()}
+      onclick={() => adoptSidebarMode("default")}
+    >
+      <Icon icon={SidebarLeftIcon} size={18} />
+    </button>
+  {/if}
   <div class="stage-column">
     {#if browserPage.navigationFailed()}<div class="navigation-error" role="alert">
         {m.browser_nav_failed()}
@@ -700,6 +748,16 @@
                     >{/key}{/snippet}</NewTab
               >{/snippet}</LazyView
           >
+        </div>
+      </main>
+    {/if}
+    {#if webviewFallback && browserPage.currentPage() === null && activeWebTab && (activeWebTab.url ?? null) !== null && !failedPane(activeWebTab)}
+      <!-- The WebView engine's page surface: the active tab's own frame,
+           occupying exactly the rect a native content view would, so the
+           chrome never changes shape between a page and the new tab. -->
+      <main class="min-w-0 flex-1 ps-2">
+        <div class="content-pane h-full w-full overflow-hidden">
+          <WebStage />
         </div>
       </main>
     {/if}
@@ -809,6 +867,71 @@
   .stage-column > :global(main) {
     flex: 1;
     min-height: 0;
+  }
+
+  /* The WebView host has no native layout to receive the column's width, so
+     on a phone the column rides over the page as an overlay: it never takes
+     the stage's room, and this chrome opens and closes it itself. The shape
+     follows the column's own hidden card, which still slides it away. */
+  @media (width <= 720px) {
+    .shell[data-webview-fallback] {
+      --titlebar-height: 48px;
+    }
+
+    .shell[data-webview-fallback] :global(.browser-sidebar) {
+      position: absolute;
+      inset-block: 8px;
+      inset-inline-start: 8px;
+      z-index: 30;
+      box-sizing: content-box;
+      padding-inline: 8px;
+      padding-block-end: 8px;
+      border-radius: var(--content-radius);
+      background: var(--sidebar-card);
+      box-shadow: var(--shadow-overlay);
+      max-width: min(78vw, 320px);
+    }
+
+    /* Everything the chrome offers at this width must answer a finger. */
+    .shell[data-webview-fallback] :global(.icon-button) {
+      width: 44px;
+      height: 44px;
+    }
+
+    .shell[data-webview-fallback] :global(.address-field) {
+      height: clamp(34px, 12vw, 44px);
+    }
+  }
+
+  /* The overlay's tap-away: transparent, everywhere, beneath the column. */
+  .mobile-overlay-close {
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: default;
+  }
+
+  /* The tab of a column put away: out at the window's edge, where a thumb
+     reaches, it brings the overlay back over the page. */
+  .mobile-sidebar-open {
+    position: fixed;
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    z-index: 29;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 72px;
+    padding: 0;
+    border: 0;
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+    background: var(--sidebar-card);
+    box-shadow: var(--shadow-overlay);
+    color: var(--color-text);
   }
 
   .rail-search {

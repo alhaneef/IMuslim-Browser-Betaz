@@ -5,6 +5,9 @@ const harness = vi.hoisted(() => ({
   wait: vi.fn(),
 }));
 vi.mock("svelte", () => ({ flushSync: (callback: () => void) => callback() }));
+// These suites exercise the native confirmation path; the unit host has no
+// Tauri surface, so the engine trait says native is present here.
+vi.mock("$shared/platform", () => ({ HAS_NATIVE_ENGINE: true, IS_MAC: false, IS_WINDOWS: false }));
 vi.mock("$shared/ipc/bindings", async () => {
   const { mockBindings } = await import("$shared/testing/bindings");
   return mockBindings({ runCommand: harness.run });

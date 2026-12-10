@@ -16,6 +16,7 @@
   import { surface } from "$domain/surface";
   import { uiCommands as ui } from "$domain/ui-commands";
   import { commands } from "$shared/ipc/bindings";
+  import { HAS_NATIVE_ENGINE } from "$shared/platform";
   import Icon from "$shared/ui/Icon";
   import Button from "$shared/ui/Button";
   import IconButton from "$shared/ui/IconButton";
@@ -212,6 +213,15 @@
     const profile = tabs.profile()?.id;
     const opensNewTab = activeContent !== "web";
     const submitted = value;
+    // The WebView engine navigates at the domain tier and answers through
+    // the projection; there is no command to settle, and no admission to
+    // wait for, so the field hands the line over and rests.
+    if (!HAS_NATIVE_ENGINE) {
+      const target = id ?? tabs.open();
+      if (target !== undefined) tabs.navigate(target, submitted);
+      input.blur();
+      return;
+    }
     pending = true;
     failed = false;
     try {

@@ -3,6 +3,7 @@ import { flushSync } from "svelte";
 import { commands } from "$shared/ipc/bindings";
 import { settle } from "$domain/operations";
 import { events } from "$shared/ipc/native-events";
+import { HAS_NATIVE_ENGINE } from "$shared/platform";
 
 export type BrowserPage =
   | "settings"
@@ -119,6 +120,16 @@ export async function open(next: BrowserPage | null) {
     if (request === navigationEpoch) error = true;
   };
   error = false;
+  // The WebView chrome owns its own surface authority: destinations are
+  // frame pages, so the page turns directly. What a destination needs from
+  // native (its data, its tools) degrades inside the page itself, honestly.
+  if (!HAS_NATIVE_ENGINE) {
+    if (request !== navigationEpoch) return;
+    if (next === null || next === "work") underneath = null;
+    else if (page === "work") underneath = "work";
+    page = next;
+    return;
+  }
   try {
     const result = await settle(
       commands.runCommand(`browser.${next ?? "return"}`),

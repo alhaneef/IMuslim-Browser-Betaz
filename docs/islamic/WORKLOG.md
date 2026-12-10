@@ -169,3 +169,35 @@ full. Then the work:
   machines. knip still crashes under this sandbox's memory limit and the
   component suites need Playwright browsers; both are recorded
   environment limits, not code debts.
+
+### The WebView engine session (10 December 2026)
+
+Bismillah. The maintainer's three symptoms traced to one absence: in the
+Android WebView there is no Tauri surface, so `tabsBootstrap` never answers
+(domain/tabs/tabs.svelte.ts) and the frame sits on an empty projection — no
+tabs for the sidebar to list, no active tab for the address field to steer,
+no blank tab for the new tab dashboard to stand on. The work, all inside
+frame/:
+
+- `domain/tabs/webview-engine.ts`: the tab graph kept locally when
+  `__TAURI_INTERNALS__` is absent (one profile, one space, real blank tabs),
+  publishing the same `zephium:items` snapshots the native engine emits, so
+  the projection model, sidebar tree and new tab read one authority.
+  `resolve-navigation.ts` resolves a line into page, search or refusal;
+  search follows the chosen engine's template.
+- tabs intents (open/activate/close/navigate/reload/back/forward/setMuted)
+  branch to the local engine at the domain tier; the address field, the new
+  tab search (its own resolved row) and browser destinations turn without a
+  command. `app/browser/WebStage.svelte` renders the active tab in a
+  sandboxed frame (`allow-scripts allow-forms`; no same-origin, popups or
+  top navigation — each withheld for a stated reason) and says honestly
+  what the local view cannot do.
+- Phone chrome: at ≤720px in the WebView the sidebar rides over the page as
+  an overlay the chrome opens and closes (edge tab plus tap-away), touch
+  targets and the address field grow to finger size, and nothing pushes the
+  stage off screen. Desktop paths are gated on the engine trait throughout.
+- Gates: i18n, typecheck, stylelint, format:check and lint clean (the one
+  pre-existing BrowserApp dynamic-import error stands); unit suite green at
+  1589 (24 new tests over the resolver and the engine); `vite build` passes
+  with the startup count honestly moved 34 → 39 in bootstrap-report.ts and
+  the sizes re-recorded for the WebView engine's startup share.

@@ -24,6 +24,8 @@
   "ui_address_and_search": "Address and search",
   "ui_browser_sidebar": "Browser sidebar",
   "mode_browse": "Browse",
+  "webview_local_restricted": "Pages open in a restricted local view: the address follows what you type here, and some sites may not open or sign in.",
+  "webview_local_show_tabs": "Show tabs",
   "page_request_app_title": "Open {app}?",
   "page_request_app_missing": "No app on this computer opens “{scheme}:” links.",
   "page_request_app_detail": "{site} wants to open this link in another app.",
