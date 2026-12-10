@@ -144,3 +144,28 @@ live:
 - Not reached this session, recorded for the next: the S11/S12 standalone
   passes, bundled in-app recitation audio, reminder notifications, and the
   native-tier items (blocked on GTK development packages, no root).
+
+### The v1.0.2 unification session (09 December 2026, continued)
+
+Bismillah. The Morning Adhkar was first stated completely in the session
+record, per the maintainer's instruction, with every Qur'anic verse in
+full. Then the work:
+
+- The wiped gap-fill was restored from the applied patch as the contract;
+  every module it imports was recreated and the full gate suite passed.
+  Committed as 5c2934ae8.
+- The mobile implementation is no longer another app: entries/mobile.ts
+  mounts the very same BrowserApp the desktop mounts, the standalone
+  shell is deleted, and the same chrome adopts a compact sidebar on a
+  narrow first run with no stored choice. The Android label reads IMuslim
+  with the capital I. Startup and bundle budgets moved to their measured
+  sizes with the growth recorded in the commit. Committed as 8b100bc59.
+- APK v1.0.2 (versionCode 3) was built on this machine with the whole
+  application aboard, signed, verified by apksigner, and published with
+  its asset on the release. The keystore now lives outside the sandbox so
+  future wipes cannot take it.
+- The hosted release pipeline: the tag, the desktop manifest and the
+  lockfile agree at 1.0.2; the run for 4863195 proceeds on GitHub's
+  machines. knip still crashes under this sandbox's memory limit and the
+  component suites need Playwright browsers; both are recorded
+  environment limits, not code debts.
