@@ -42,7 +42,7 @@ export const CONVENTIONS: Readonly<Record<PrayerConvention, PrayerMethod>> = {
   Tehran: { fajrAngle: 17.7, isha: { angle: 14 } },
 };
 
-export type AsrMadhab = "standard" | "hanafi";
+type AsrMadhab = "standard" | "hanafi";
 
 export type PrayerName = "fajr" | "sunrise" | "dhuhr" | "asr" | "maghrib" | "isha";
 
