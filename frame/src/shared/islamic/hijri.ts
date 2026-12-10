@@ -88,3 +88,10 @@ export function formatHijriFirst(date: Date): string {
   }).format(date);
   return `${h.day} ${h.monthEn} ${h.year} AH · ${gregorian}`;
 }
+
+/** The Hijri day alone, compact: "29 Jumādá al-ākhirah 1448 AH". For the
+ *  places where the full date line would crowd what it sits beside. */
+export function formatHijriShort(date: Date): string {
+  const h = hijriOf(date);
+  return `${h.day} ${h.monthEn} ${h.year} AH`;
+}

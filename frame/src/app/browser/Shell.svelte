@@ -686,6 +686,7 @@
                 onaccount={openAccount}
                 ontasks={() => void browserPage.open("tasks")}
                 ontime={() => void browserPage.open("time")}
+                onnotes={() => void browserPage.open("notes")}
                 >{#snippet search()}{#key tabs.activeId()}<LazyView
                       loader={loadNewTabSearch}
                       loadingLabel={m.surface_loading()}

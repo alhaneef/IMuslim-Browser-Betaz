@@ -3,6 +3,8 @@
   import * as m from "$shared/i18n/messages";
   import { formatHijriFirst } from "$shared/islamic/hijri";
   import type { IslamicKind } from "$features/newtab/lib/islamic-apps";
+  import { startSolahReminders } from "$features/newtab";
+  import { solahLock } from "$domain/solah-lock";
 
   type Tab = "home" | IslamicKind;
   let tab = $state<Tab>("home");
@@ -13,6 +15,23 @@
     const timer = window.setInterval(() => (now = new Date()), 30000);
     return () => window.clearInterval(timer);
   });
+
+  // The solah reminders keep the same watch on the phone's page, and the
+  // lock stands over it: navigation from the page meets the same gate.
+  $effect(() => {
+    const stopReminders = startSolahReminders();
+    const stopLock = solahLock.watch();
+    return () => {
+      stopReminders();
+      stopLock();
+    };
+  });
+
+  let lockSurface = $derived(
+    solahLock.state() !== null
+      ? import("$features/newtab/components/islamic/SolahLockModal.svelte").catch(() => null)
+      : null,
+  );
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "home", label: m.islamic_dashboard() },
@@ -74,6 +93,9 @@
       </button>
     {/each}
   </nav>
+  {#if lockSurface}
+    {#await lockSurface then loaded}{#if loaded}<loaded.default />{/if}{/await}
+  {/if}
 </div>
 
 <style>
@@ -81,14 +103,14 @@
     display: grid;
     grid-template-rows: auto 1fr auto;
     min-block-size: 100dvh;
-    background: var(--color-canvas, #f4f6f5);
-    color: var(--color-ink, #14201c);
+    background: var(--color-canvas);
+    color: var(--color-ink);
   }
 
   .head {
     padding: 14px 16px 8px;
-    background: #0b3d2e;
-    color: #f2efe6;
+    background: var(--color-chrome);
+    color: var(--color-on-accent);
     position: sticky;
     top: 0;
     z-index: 3;
@@ -120,7 +142,7 @@
     grid-auto-columns: 1fr;
     gap: 2px;
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-    background: #0b3d2e;
+    background: var(--color-chrome);
     overflow-x: auto;
     z-index: 3;
   }
@@ -129,17 +151,17 @@
     appearance: none;
     border: 0;
     background: transparent;
-    color: #d9d2c0;
+    color: var(--color-ink-subtle);
     font-size: 0.66rem;
     padding: 8px 2px;
-    border-radius: 8px;
+    border-radius: var(--radius-inset);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .tab.active {
-    background: #14563f;
-    color: #ffffff;
+    background: var(--color-raised);
+    color: var(--color-on-accent);
   }
 </style>

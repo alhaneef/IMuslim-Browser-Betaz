@@ -36,6 +36,7 @@
   } from "$shared/sky";
   import { IS_WINDOWS } from "$shared/platform";
   import { formatHijriFirst } from "$shared/islamic";
+  import { startSolahReminders } from "../lib/solah-reminders.svelte";
   import NewTabAccount from "./NewTabAccount.svelte";
   import type { IslamicKind } from "../lib/islamic-apps";
 
@@ -45,6 +46,7 @@
     onaccount,
     ontasks,
     ontime,
+    onnotes,
   }: {
     /** The field that hangs in the notch. */
     search: Snippet;
@@ -56,6 +58,8 @@
     ontasks?: () => void;
     /** Opens Time. */
     ontime?: () => void;
+    /** Opens Notes. */
+    onnotes?: () => void;
   } = $props();
 
   let width = $state(0);
@@ -117,6 +121,14 @@
   let appSurface = $derived(
     islamicApp === null ? null : import("./islamic/IslamicApp.svelte").catch(() => null),
   );
+  // The solah reminders: a timer the page keeps while it shows, reading the
+  // settings and the day's times fresh at every tick. Deen off, or a
+  // private window, keeps none of this.
+  $effect(() => {
+    if (!showDeen) return;
+    const stop = startSolahReminders();
+    return () => stop();
+  });
 
   let firstName = $derived((tabs.profile()?.name ?? "").trim().split(/\s+/u)[0] ?? "");
   let greeting = $derived.by(() => {
@@ -525,7 +537,7 @@
     {#await deen then loaded}
       {#if loaded}
         <div class="deen">
-          <loaded.default onopen={(kind) => (islamicApp = kind)} />
+          <loaded.default onopen={(kind) => (islamicApp = kind)} {ontasks} {onnotes} />
         </div>
       {/if}
     {/await}

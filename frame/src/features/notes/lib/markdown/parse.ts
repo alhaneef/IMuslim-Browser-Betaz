@@ -253,6 +253,16 @@ function block(token: Token, nested = false): JSONContent | null {
     }
     case "hr":
       return { type: "horizontalRule", attrs: { marker: token.raw.trim() } };
+    case "reference":
+      return {
+        type: "reference",
+        attrs: {
+          kind: (token.kind as string) === "hadith" ? "hadith" : "quran",
+          ref: String(token.ref ?? ""),
+          translation: String(token.translation ?? ""),
+          arabic: String(token.arabic ?? ""),
+        },
+      };
     default:
       // Tables, HTML, link and footnote definitions: kept, not rendered.
       return nested ? null : raw(token.raw.replace(/\n+$/u, ""));

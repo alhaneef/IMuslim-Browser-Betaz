@@ -5,7 +5,7 @@
   import Chip from "$shared/ui/Chip";
   import Icon from "$shared/ui/Icon";
   import { BookOpenIcon, CheckIcon, TimeIcon } from "@hugeicons/core-free-icons";
-  import { loadQuran, MUSHAF_PAGES } from "$shared/islamic";
+  import { bundledRecitationFor, loadQuran, MUSHAF_PAGES } from "$shared/islamic";
   import type { QuranText } from "$shared/islamic";
   import {
     khatmahPlan,
@@ -15,6 +15,8 @@
     remainingKhatmahToday,
     todayKey,
   } from "../../lib/islamic-state.svelte";
+  import AyahRecitationButton from "./AyahRecitationButton.svelte";
+  import RecitationBar from "./RecitationBar.svelte";
 
   /** The mushaf page the reader opens on, or null while the corpus loads. */
   let quran = $state<QuranText | null>(null);
@@ -39,6 +41,12 @@
     }
     return rows;
   });
+
+  /** The page's ayat the bundle carries a recording for, in reading order;
+   *  only Surah al-Fatihah's are bundled for now. */
+  const pageRecitation = $derived(
+    perPage.map((row) => bundledRecitationFor(row.surah, row.n)).filter((track) => track !== null),
+  );
 
   const plannedToday = $derived(
     (plan.morning ? plan.pagesPerSession : 0) + (plan.evening ? plan.pagesPerSession : 0),
@@ -127,15 +135,25 @@
       <Chip label={m.islamic_khatmah()} />
     </header>
 
+    {#if pageRecitation.length > 0}
+      <RecitationBar tracks={pageRecitation} />
+    {/if}
+
     <article class="mushaf" dir="rtl" lang="ar">
       {#each perPage as row (`${row.surah}:${row.n}`)}
+        {@const track = bundledRecitationFor(row.surah, row.n)}
         {#if row.n === 1 && row.surah !== 1 && row.surah !== 9}
           <p class="surah-name">{row.surahName}</p>
         {/if}
-        <p class="ayah" lang="ar">
-          {row.arabic}
-          <span class="mark" dir="ltr">﴿{row.n}﴾</span>
-        </p>
+        <div class="ayah-line">
+          <p class="ayah" lang="ar">
+            {row.arabic}
+            <span class="mark" dir="ltr">﴿{row.n}﴾</span>
+          </p>
+          {#if track !== null}
+            <AyahRecitationButton {track} />
+          {/if}
+        </div>
       {/each}
     </article>
 
@@ -296,6 +314,18 @@
     color: var(--color-ink-subtle);
     border-block-end: 1px solid var(--color-border);
     padding-block-end: 8px;
+  }
+
+  .ayah-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .ayah-line .ayah {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .ayah .mark {

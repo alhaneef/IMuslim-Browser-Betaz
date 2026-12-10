@@ -5,6 +5,7 @@
   import Icon from "$shared/ui/Icon";
   import { BookOpenIcon, Clock01Icon, Moon02Icon, SparklesIcon } from "@hugeicons/core-free-icons";
   import {
+    bundledRecitationFor,
     formatHijriFirst,
     loadAdhkar,
     loadHadith,
@@ -23,9 +24,22 @@
     todayTimes,
     type NextSolah,
   } from "../../lib/islamic-state.svelte";
+  import AyahRecitationButton from "./AyahRecitationButton.svelte";
+  import ZoneGlance from "./ZoneGlance.svelte";
+  import { announcedSolah, clearAnnouncedSolah } from "../../lib/solah-reminders.svelte";
   import type { IslamicKind } from "../../lib/islamic-apps";
 
-  let { onopen }: { onopen: (kind: IslamicKind) => void } = $props();
+  let {
+    onopen,
+    ontasks,
+    onnotes,
+  }: {
+    onopen: (kind: IslamicKind) => void;
+    /** Opens Tasks, where the host can open it. */
+    ontasks?: () => void;
+    /** Opens Notes, where the host can open it. */
+    onnotes?: () => void;
+  } = $props();
 
   let quran = $state<QuranText | null>(null);
   let hadith = $state<HadithText | null>(null);
@@ -41,6 +55,18 @@
   let khatmahPlanned = $state(0);
 
   const ready = $derived(quran !== null && hadith !== null && adhkar !== null);
+  /** The day's ayah's bundled recording, when the bundle carries it. */
+  let ayahRecitation = $derived(
+    ayah === null ? null : bundledRecitationFor(ayah.surah, ayah.numberInSurah),
+  );
+  let notice = $derived(announcedSolah());
+
+  // A solah notice stands for a few minutes, then puts itself away.
+  $effect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => clearAnnouncedSolah(), 8 * 60 * 1000);
+    return () => window.clearTimeout(timer);
+  });
 
   function clock(minutes: number): string {
     const h = Math.floor(minutes / 60);
@@ -91,14 +117,34 @@
 
 <section class="day" aria-label={m.islamic_dashboard()}>
   <p class="hijri" aria-label={m.islamic_hijri_date()}>{hijriLine}</p>
+  {#if notice}
+    <div class="notice" role="status">
+      <Icon icon={Clock01Icon} />
+      <span>{m.islamic_solah_announced({ name: notice.name })}</span>
+      <button
+        type="button"
+        class="dismiss"
+        onclick={() => clearAnnouncedSolah()}
+        aria-label={m.islamic_notice_dismiss()}
+      >
+        ×
+      </button>
+    </div>
+  {/if}
   {#if ready}
     <div class="cards">
       {#if ayah}
         <article class="card">
+          <header class="ayah-head">
+            <span class="ref">{m.islamic_ayah_of_day()}</span>
+            {#if ayahRecitation}
+              <AyahRecitationButton track={ayahRecitation} />
+            {/if}
+          </header>
           <p dir="rtl" lang="ar" class="ar">{ayah.arabic}</p>
           <p class="sub">{ayah.english}</p>
           <footer>
-            {m.islamic_ayah_of_day()} — {ayah.surahNameEn}
+            {ayah.surahNameEn}
             {ayah.surah}:{ayah.numberInSurah}
           </footer>
         </article>
@@ -120,6 +166,7 @@
       {/if}
     </div>
   {/if}
+  <ZoneGlance {ontasks} {onnotes} />
   <div class="row">
     {#if coming}
       <Button size="compact" onclick={() => onopen("solah")}>
@@ -175,6 +222,41 @@
     color: var(--color-ink-subtle);
   }
 
+  .notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: var(--radius-card);
+    background: var(--sky-card, var(--color-card));
+    box-shadow: 0 0 0 1px var(--sky-card-rim, var(--color-border));
+    font-size: var(--font-size-body);
+    min-width: 0;
+  }
+
+  .notice span {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .notice .dismiss {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink-subtle);
+    font-size: 1rem;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex: none;
+  }
+
+  .notice .dismiss:hover {
+    background: var(--color-raised);
+    color: var(--color-ink);
+  }
+
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
@@ -202,6 +284,19 @@
 
   .ar.small {
     font-size: clamp(0.9rem, 0.82rem + 0.3vw, 1.1rem);
+  }
+
+  .ayah-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 26px;
+  }
+
+  .ayah-head .ref {
+    color: var(--color-ink-subtle);
+    font-size: var(--font-size-caption);
   }
 
   .sub {

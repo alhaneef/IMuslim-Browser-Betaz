@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
   import { Editor, type Node, type NodeViewRendererProps } from "@tiptap/core";
-  import { Add01Icon, Note01Icon } from "@hugeicons/core-free-icons";
+  import { Add01Icon, BookOpenIcon, Note01Icon } from "@hugeicons/core-free-icons";
   import type { NoteReader, NoteSummary } from "$domain/notes";
   import * as m from "$shared/i18n/messages";
+  import { loadHadith, loadQuran } from "$shared/islamic";
+  import { searchCitations, type CiteMatch, type CitationCorpora } from "../../lib/cite";
   import { MarkdownDocument } from "../../lib/markdown/document";
   import { noteSchemaExtensions } from "../../lib/markdown/schema";
   import { behaviour, triggerKey, type Trigger } from "../../lib/editor/behaviour";
@@ -78,6 +80,43 @@
     );
   }
 
+  function citeInto(cite: CiteMatch) {
+    replaceTrigger(() =>
+      editor!
+        .chain()
+        .insertContent({
+          type: "reference",
+          attrs: {
+            kind: cite.kind,
+            ref: cite.ref,
+            translation: cite.english.replace(/\s*\n\s*/gu, " ").trim(),
+            arabic: cite.arabic.replace(/\s*\n\s*/gu, " ").trim(),
+          },
+        })
+        .run(),
+    );
+  }
+
+  // The corpora meet a cite trigger once, the first time it opens; the
+  // picker searches what the app already bundles, never a network call.
+  let corpora = $state.raw<CitationCorpora | null>(null);
+  $effect(() => {
+    if (trigger?.kind !== "cite" || corpora !== null) return;
+    void (async () => {
+      try {
+        const [quran, bukhari, muslim] = await Promise.all([
+          loadQuran(),
+          loadHadith("bukhari"),
+          loadHadith("muslim"),
+        ]);
+        corpora = { quran, bukhari, muslim };
+      } catch {
+        // An unverified corpus offers no citations; the trigger simply
+        // finds nothing, as the picker says.
+      }
+    })();
+  });
+
   let suggestions: Suggestion[] = $derived.by(() => {
     if (!trigger || !editor) return [];
     if (trigger.kind === "command")
@@ -119,6 +158,21 @@
       });
     return items;
   });
+
+  /** The citations a cite query answers with, drawn the moment the query
+   *  reads; nothing answers an empty query. */
+  let citations: CiteMatch[] = $derived(
+    trigger?.kind === "cite" && corpora !== null ? searchCitations(trigger.query, corpora) : [],
+  );
+  let citeItems: Suggestion[] = $derived(
+    citations.map((cite) => ({
+      id: `${cite.kind}:${cite.ref}`,
+      label: cite.label,
+      detail: cite.english.length > 90 ? `${cite.english.slice(0, 90)}…` : cite.english,
+      icon: BookOpenIcon,
+      choose: () => citeInto(cite),
+    })),
+  );
 
   // Notes matching a `[[` query, a moment after typing stops.
   $effect(() => {
@@ -276,7 +330,11 @@
 {#if editor && trigger}<Suggestions
     {editor}
     at={trigger.from}
-    items={suggestions}
-    label={trigger.kind === "link" ? m.note_link_search() : m.note_formatting()}
+    items={trigger.kind === "cite" ? citeItems : suggestions}
+    label={trigger.kind === "link"
+      ? m.note_link_search()
+      : trigger.kind === "cite"
+        ? m.note_reference_search()
+        : m.note_formatting()}
     controller={keys}
   />{/if}

@@ -5,6 +5,7 @@ import type { ItemsState, SpaceLookInputV1, TabMenuContext, TabView } from "$sha
 import { settle } from "$domain/operations";
 import { commands } from "$shared/ipc/bindings";
 import { events } from "$shared/ipc/native-events";
+import { solahLock } from "$domain/solah-lock";
 import { TabProjectionModel } from "./tabs-model";
 
 const model = new TabProjectionModel();
@@ -112,7 +113,16 @@ export function dispose() {
   unlisten = null;
 }
 
-export const open = () => void commands.tabsOpen();
+export const open = () => {
+  // The solah gate stands in the funnel itself: while a lock is held, a
+  // new navigation is refused here, at the tier every frame-side intent
+  // passes, not merely hidden in a view (PRODUCT-SPECS 3.5, 6).
+  if (solahLock.gate()) {
+    solahLock.hold(null);
+    return;
+  }
+  void commands.tabsOpen();
+};
 export const activate = (id: string) => void commands.tabsActivate(id);
 export const close = (id: string) => void commands.tabsClose(id);
 /** The window's one tab, with nothing open in it yet. Closing it would only
@@ -122,7 +132,15 @@ export const loneNewTab = (id: string) => {
   const tab = all.length === 1 ? all[0] : undefined;
   return tab?.id === id && !tab.url && !tab.failure && (tab.content ?? "web") === "web";
 };
-export const navigate = (id: string, input: string) => void commands.tabsNavigate(id, input);
+export const navigate = (id: string, input: string) => {
+  // A navigation intent meets the solah gate before it meets the engine:
+  // refusal at the domain tier is the frame's own enforcement of the lock.
+  if (solahLock.gate()) {
+    solahLock.hold(input);
+    return;
+  }
+  void commands.tabsNavigate(id, input);
+};
 
 const onActive = (fn: (id: string) => void) => () => {
   const id = state.active;

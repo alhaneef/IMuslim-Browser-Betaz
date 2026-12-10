@@ -1,5 +1,6 @@
 import type { Node } from "@tiptap/pm/model";
 import type { NodeView, NodeViewConstructor } from "@tiptap/pm/view";
+import { attributionOf, citeLabel } from "../cite";
 import { lex } from "../markdown/lexer";
 
 type Labels = { check: string; kept: string };
@@ -86,6 +87,49 @@ function wikiLink(onopen: (target: string) => void): NodeViewConstructor {
   };
 }
 
+/** A cited ayah or hadith: the reference, the Arabic as it was quoted,
+ *  the English beside it, and the attribution the corpus itself carries. */
+function reference(): NodeViewConstructor {
+  return (initial) => {
+    let node = initial;
+    const dom = document.createElement("aside");
+    dom.className = "note-reference";
+    dom.contentEditable = "false";
+    const cite = document.createElement("p");
+    cite.className = "note-reference-cite";
+    const arabic = document.createElement("p");
+    arabic.dir = "rtl";
+    arabic.lang = "ar";
+    arabic.className = "note-reference-ar";
+    const translation = document.createElement("p");
+    translation.className = "note-reference-en";
+    const attribution = document.createElement("footer");
+    attribution.className = "note-reference-attr";
+    dom.append(cite, arabic, translation, attribution);
+    const render = () => {
+      const kind = String(node.attrs.kind) === "hadith" ? "hadith" : "quran";
+      const ref = String(node.attrs.ref);
+      cite.textContent = citeLabel(kind, ref);
+      arabic.textContent = String(node.attrs.arabic ?? "");
+      arabic.hidden = arabic.textContent === "";
+      translation.textContent = String(node.attrs.translation ?? "");
+      translation.hidden = translation.textContent === "";
+      attribution.textContent = attributionOf(kind, ref);
+    };
+    render();
+    return {
+      dom,
+      update(next: Node) {
+        if (next.type !== node.type) return false;
+        node = next;
+        render();
+        return true;
+      },
+      ignoreMutation: () => true,
+    } satisfies NodeView;
+  };
+}
+
 /** Markdown this editor does not render, shown as written. A table is drawn
  *  as a table; the file keeps its source either way. */
 function rawBlock(labels: Labels): NodeViewConstructor {
@@ -142,6 +186,7 @@ export function nodeViews(
   return {
     listItem: listItem(labels),
     wikiLink: wikiLink(onopen),
+    reference: reference(),
     rawBlock: rawBlock(labels),
     rawInline: rawInline(labels),
   };

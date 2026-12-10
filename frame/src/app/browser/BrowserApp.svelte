@@ -30,6 +30,7 @@
   import { keymap } from "$domain/keymap";
   import { browserImport, nativeImportAdapter } from "$domain/browser-import";
   import { findInPage } from "$features/address";
+  import { solahLock } from "$domain/solah-lock";
   import { acceleratorFrom } from "$shared/lib/accelerator";
   import { applyLanguage } from "$shared/lib/locale.svelte";
   import { applySpaceTheme, spaceThemeValues } from "$features/tabs";
@@ -112,6 +113,21 @@
     event.preventDefault();
     void commands.runCommand(command);
   }
+
+  // The solah lock: its watch runs while the browser runs, so the window
+  // re-presents the modal on reopen and on focus until the prayer is
+  // confirmed. While it stands, the tabs funnel refuses new navigation.
+  $effect(() => {
+    const stop = solahLock.watch();
+    return () => stop();
+  });
+  // The modal arrives only when a lock stands, drawn in like the other
+  // heavy surfaces, so the startup graph carries none of it.
+  let lockSurface = $derived(
+    solahLock.state() !== null
+      ? import("$features/newtab/components/islamic/SolahLockModal.svelte").catch(() => null)
+      : null,
+  );
 
   onMount(installCloseService);
   // The startup read can land before the session has a profile, which lists
@@ -262,4 +278,7 @@
   {#key `${pagePermissionSheet.profile_id}:${pagePermissionSheet.item_id}:${pagePermissionSheet.request_id}`}
     <PagePermissionPrompt prompt={pagePermissionSheet} />
   {/key}
+{/if}
+{#if lockSurface}
+  {#await lockSurface then loaded}{#if loaded}<loaded.default />{/if}{/await}
 {/if}

@@ -103,6 +103,38 @@ const WikiLink = Node.create({
   },
 });
 
+/** `@quran …` / `@hadith …`: a cited reference block, quoted whole, with
+ *  the attribution beside it. An atom: a citation is written by the picker
+ *  or by hand on its own line, not typed into. */
+const Reference = Node.create({
+  name: "reference",
+  group: "block",
+  atom: true,
+  selectable: true,
+  addAttributes() {
+    return {
+      kind: { default: "quran" },
+      /** "2:255" for the Qur'an, "bukhari 123" for a collection. */
+      ref: { default: "" },
+      translation: { default: "" },
+      arabic: { default: "" },
+    };
+  },
+  parseHTML() {
+    return [{ tag: "aside[data-reference]" }];
+  },
+  renderHTML({ node }) {
+    return [
+      "aside",
+      {
+        "data-reference": String(node.attrs.kind),
+        "data-ref": String(node.attrs.ref),
+      },
+      String(node.attrs.ref),
+    ];
+  },
+});
+
 /** Inline Markdown this editor does not render, kept byte for byte. */
 const RawInline = Node.create({
   name: "rawInline",
@@ -185,6 +217,7 @@ export function noteSchemaExtensions(): Extensions {
       addAttributes: () => ({ style: style<"backslash" | "spaces">("backslash") }),
     }),
     WikiLink,
+    Reference,
     RawInline,
     RawBlock,
   ];

@@ -76,6 +76,15 @@ test("dates inside the week read as days and the rest read as dates", () => {
   expect(dueLabel("2027-01-04", TODAY, DUE)).toContain("2027");
 });
 
+test("a real date leads with the Hijri day and keeps the Gregorian beside it", () => {
+  const label = dueLabel("2026-10-13", TODAY, DUE);
+  expect(label).toContain("AH");
+  expect(label).toContain("·");
+  // The Hijri month reads as the product writes it, not as a number.
+  expect(label).toMatch(/AH · /);
+  expect(dueLabel("2026-09-24", TODAY, DUE)).not.toContain("AH");
+});
+
 test("tone marks only what is late or now", () => {
   expect(dueTone("2026-09-19", TODAY)).toBe("overdue");
   expect(dueTone(TODAY, TODAY)).toBe("today");

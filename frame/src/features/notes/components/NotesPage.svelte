@@ -25,6 +25,7 @@
   import NoteList from "./NoteList.svelte";
   import NoteView from "./NoteView.svelte";
   import NoteNotice from "./NoteNotice.svelte";
+  import { allTags, addTag, hasTag, removeTag, tagsOf } from "../lib/tags.svelte";
   import { edited, noteCount, untilEditedChanges } from "../lib/format";
   import { enter } from "../lib/enter";
   import { revealLabel } from "../lib/platform";
@@ -134,6 +135,27 @@
     stage?.querySelector<HTMLElement>(".note-document")?.focus();
   }
 
+  // Tags: the reader's own organization over the notes. The chips come from
+  // the store, which the preferences already make reactive; the filter is
+  // one chosen tag, and the open note's tags are edited beside its text.
+  let tagFilter = $state<string | null>(null);
+  let tagChips = $derived(allTags());
+  let noteTagList = $derived(note?.id ? tagsOf(note.id) : []);
+  let tagDraft = $state("");
+
+  async function tagAdd() {
+    const id = note?.id;
+    if (!id || tagDraft.trim() === "") return;
+    await addTag(id, tagDraft);
+    tagDraft = "";
+  }
+
+  async function tagRemove(tag: string) {
+    const id = note?.id;
+    if (!id) return;
+    await removeTag(id, tag);
+  }
+
   async function leave() {
     if (session && !(await session.close())) return;
     onclose();
@@ -212,6 +234,28 @@
             session?.search(value);
           }}
         />
+        {#if tagChips.length > 0}
+          <div class="tag-row" role="group" aria-label={m.note_tags()}>
+            <button
+              type="button"
+              class="tag-chip"
+              class:on={tagFilter === null}
+              onclick={() => (tagFilter = null)}
+            >
+              {m.note_tag_all()}
+            </button>
+            {#each tagChips as chip (chip.tag)}
+              <button
+                type="button"
+                class="tag-chip"
+                class:on={tagFilter === chip.tag}
+                onclick={() => (tagFilter = tagFilter === chip.tag ? null : chip.tag)}
+              >
+                {chip.tag}<small>{chip.count}</small>
+              </button>
+            {/each}
+          </div>
+        {/if}
       </header>
       {#if session.loaded && !session.items.length}
         <div class="column-empty">
@@ -226,6 +270,7 @@
         <NoteList
           {session}
           density="page"
+          filter={tagFilter === null ? undefined : (item) => hasTag(item.id, tagFilter as string)}
           onopen={(id) => void session?.open(id)}
           onedit={focusEditor}
         />
@@ -280,6 +325,35 @@
             </Menu>
           </div>
         </header>
+        {#if note.id && !note.trashed}
+          <div class="note-tags">
+            {#each noteTagList as tag (tag)}
+              <span class="tag-chip on">
+                {tag}
+                <button
+                  type="button"
+                  aria-label={m.note_tag_remove({ tag })}
+                  onclick={() => void tagRemove(tag)}>×</button
+                >
+              </span>
+            {/each}
+            <form
+              class="tag-add"
+              onsubmit={(event) => {
+                event.preventDefault();
+                void tagAdd();
+              }}
+            >
+              <input
+                type="text"
+                bind:value={tagDraft}
+                placeholder={m.note_tag_add()}
+                aria-label={m.note_tag_add()}
+                maxlength="40"
+              />
+            </form>
+          </div>
+        {/if}
         {#key note.version}
           <div
             class="stage-scroll"
@@ -707,5 +781,85 @@
   .stage-link:focus-visible {
     outline: 2px solid var(--color-ring);
     outline-offset: 2px;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 10px 6px;
+    min-width: 0;
+  }
+
+  .tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-inline-size: 100%;
+    padding: 2px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-faint);
+    font: inherit;
+    font-size: var(--text-label);
+    line-height: 1.4;
+    cursor: default;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition:
+      color var(--motion-instant) var(--ease-smooth),
+      background-color var(--motion-instant) var(--ease-smooth);
+  }
+
+  .tag-chip small {
+    color: var(--color-faint);
+    font-size: var(--text-label);
+  }
+
+  .tag-chip.on {
+    background: var(--color-raised);
+    color: var(--color-text);
+  }
+
+  button.tag-chip:hover {
+    color: var(--color-text);
+  }
+
+  button.tag-chip:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 1px;
+  }
+
+  .note-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 0 clamp(16px, 4%, 40px) 8px;
+    min-width: 0;
+  }
+
+  .note-tags .tag-chip button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1;
+    padding: 0 1px;
+    cursor: default;
+  }
+
+  .tag-add {
+    display: inline-flex;
+    min-inline-size: 0;
+  }
+
+  .tag-add input {
+    inline-size: 9em;
+    max-inline-size: 100%;
+    box-sizing: border-box;
   }
 </style>

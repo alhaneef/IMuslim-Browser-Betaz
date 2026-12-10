@@ -47,8 +47,11 @@ async function loadVerified<T>(
 
 let integrityPromise: Promise<IntegrityManifest> | null = null;
 
-function loadIntegrity(): Promise<IntegrityManifest> {
+/** The bundled integrity manifest, read once and shared by every corpus and
+ *  the recitation audio, which verifies its files against the same record. */
+export function loadIntegrity(): Promise<IntegrityManifest> {
   integrityPromise ??= fetch(integrityUrl).then(async (response) => {
+    if (!response.ok) throw new Error(`integrity fetch failed: ${response.status}`);
     const value = (await response.json()) as unknown;
     return validateIntegrity(value);
   });

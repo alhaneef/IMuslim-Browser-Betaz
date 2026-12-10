@@ -18,11 +18,14 @@
   let {
     session,
     density,
+    filter,
     onopen,
     onedit,
   }: {
     session: NoteSession;
     density: "panel" | "page";
+    /** A tag's filter, when one is chosen: only notes it keeps are shown. */
+    filter?: (note: NoteSummary) => boolean;
     /** A note was chosen. */
     onopen: (id: string) => void;
     /** Return was pressed on the chosen note: go to its text. */
@@ -39,7 +42,13 @@
     return () => clearTimeout(timer);
   });
 
-  let grouped = $derived(sections(session.items, now, session.query.trim() !== ""));
+  let grouped = $derived(
+    sections(
+      filter === undefined ? session.items : session.items.filter(filter),
+      now,
+      session.query.trim() !== "",
+    ),
+  );
   type Line =
     | { kind: "heading"; id: string; label: string }
     | { kind: "note"; id: string; note: NoteSummary };

@@ -14,7 +14,6 @@ import {
   remainingToday,
   type KhatmahLogEntry,
   type KhatmahPlan,
-  type PrayerConvention,
   type PrayerTimes,
   seededDraw,
   ayahOfDay,
@@ -27,6 +26,29 @@ import {
   type HadithText,
   type QuranText,
 } from "$shared/islamic";
+import {
+  SOLAH_DEFAULT,
+  lockDue,
+  reminderDue,
+  reminderMinute,
+  type NextSolah,
+  type SolahConfig,
+  type SolahPrayer,
+} from "$shared/islamic/solah";
+
+/** The solah configuration and the lock and reminder arithmetic live in
+ *  the shared tier, where the frame's navigation gate reads the same
+ *  rules; this module re-exports them beside the durable state they
+ *  configure. */
+export {
+  SOLAH_DEFAULT,
+  lockDue,
+  reminderDue,
+  reminderMinute,
+  type NextSolah,
+  type SolahConfig,
+  type SolahPrayer,
+};
 
 export const KHATMAH_DEFAULT: KhatmahPlan = {
   pagesPerSession: 4,
@@ -34,27 +56,6 @@ export const KHATMAH_DEFAULT: KhatmahPlan = {
   evening: true,
   newtab: false,
   azm: true,
-};
-
-export type SolahConfig = {
-  latitude: number | null;
-  longitude: number | null;
-  convention: PrayerConvention;
-  asr: "standard" | "hanafi";
-  /** Iqomah offsets in minutes after the adhan, per prayer; Jum'ah is
-   *  entered by the person, not computed here. */
-  iqomah: Partial<Record<"fajr" | "dhuhr" | "asr" | "maghrib" | "isha", number>>;
-  /** Azm-grade strictness: the lock asks for a conscious confirmation. */
-  strict: boolean;
-};
-
-export const SOLAH_DEFAULT: SolahConfig = {
-  latitude: null,
-  longitude: null,
-  convention: "MWL",
-  asr: "standard",
-  iqomah: { fajr: 25, dhuhr: 15, asr: 15, maghrib: 10, isha: 15 },
-  strict: false,
 };
 
 export type ReminderConfig = {
@@ -147,12 +148,6 @@ export function todayTimes(now: Date, config: SolahConfig): PrayerTimes | null {
   );
 }
 
-export type NextSolah = {
-  name: "fajr" | "dhuhr" | "asr" | "maghrib" | "isha";
-  adhan: number;
-  iqomah: number | null;
-};
-
 /** The prayer coming next, with the user's own Iqomah beside the adhan. */
 export function nextSolah(
   times: PrayerTimes,
@@ -168,31 +163,6 @@ export function nextSolah(
     adhan: next.at,
     iqomah: typeof offset === "number" ? (next.at + offset) % 1440 : null,
   };
-}
-
-/** Whether a prayer's Iqomah has arrived and the lock should stand. Each
- *  prayer's own window is checked, not "the coming prayer's": at the exact
- *  minute of the Iqomah the coming prayer is already the one after it. A
- *  window that crosses midnight is met in both of its days. */
-export function lockDue(
-  times: PrayerTimes,
-  minutesNow: number,
-  config: SolahConfig,
-): NextSolah | null {
-  const grace = 20;
-  const order = ["fajr", "dhuhr", "asr", "maghrib", "isha"] as const;
-  for (const name of order) {
-    const offset = config.iqomah[name];
-    if (typeof offset !== "number") continue;
-    const iqomah = (times[name] + offset) % 1440;
-    const inWindow =
-      (minutesNow >= iqomah && minutesNow < iqomah + grace) ||
-      (minutesNow + 1440 >= iqomah && minutesNow + 1440 < iqomah + grace);
-    if (inWindow) {
-      return { name, adhan: times[name], iqomah };
-    }
-  }
-  return null;
 }
 
 export function inQuietHours(minutesNow: number, config: ReminderConfig): boolean {

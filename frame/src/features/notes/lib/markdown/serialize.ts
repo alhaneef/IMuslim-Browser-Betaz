@@ -426,6 +426,24 @@ function block(node: Node, strict: boolean, previous: Previous = null): string {
       return codeBlock(node);
     case "horizontalRule":
       return String(node.attrs.marker || "---");
+    case "reference": {
+      // One line, exactly as the lexer reads it back. A citation's words
+      // never carry a line or a pipe of their own; the picker writes them
+      // that way, and a stray one becomes a space here.
+      const kind = String(node.attrs.kind) === "hadith" ? "hadith" : "quran";
+      const ref = String(node.attrs.ref ?? "")
+        .replace(/[\n|]/gu, " ")
+        .trim();
+      const one = (value: string) =>
+        String(value ?? "")
+          .replace(/\s*\n\s*/gu, " ")
+          .replace(/\|/gu, " ")
+          .trim();
+      const translation = one(node.attrs.translation as string);
+      const arabic = one(node.attrs.arabic as string);
+      const body = translation !== "" || arabic !== "" ? ` | ${translation} | ${arabic}` : "";
+      return `@${kind} ${ref}${body}`;
+    }
     case "rawBlock":
       return String(node.attrs.source);
     default:

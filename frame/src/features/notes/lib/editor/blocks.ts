@@ -1,7 +1,7 @@
 import { shortcutHint } from "../platform";
 import type { Editor } from "@tiptap/core";
 import type { IconSvgElement } from "@hugeicons/svelte";
-import { CheckListIcon, TextIcon } from "@hugeicons/core-free-icons";
+import { CheckListIcon, TextIcon, BookOpenIcon } from "@hugeicons/core-free-icons";
 import CodeIcon from "@hugeicons/core-free-icons/CodeIcon";
 import DashedLine01Icon from "@hugeicons/core-free-icons/DashedLine01Icon";
 import Heading01Icon from "@hugeicons/core-free-icons/Heading01Icon";
@@ -23,7 +23,8 @@ export type BlockId =
   | "numbered"
   | "quote"
   | "code"
-  | "divider";
+  | "divider"
+  | "reference";
 
 export type Block = {
   id: BlockId;
@@ -111,6 +112,15 @@ export const BLOCKS: Block[] = [
     aliases: ["hr", "rule", "line", "separator"],
     insert: true,
   },
+  {
+    id: "reference",
+    label: m.note_reference,
+    icon: BookOpenIcon,
+    hint: "@",
+    separated: true,
+    aliases: ["quran", "hadith", "ayah", "reference", "cite"],
+    insert: true,
+  },
 ];
 
 export function activeBlock(editor: Editor): BlockId {
@@ -157,6 +167,10 @@ export function applyBlock(editor: Editor, id: BlockId): boolean {
       return chain().toggleCodeBlock().run();
     case "divider":
       return chain().setHorizontalRule().run();
+    case "reference":
+      // The `@` opens the citation picker as soon as it is typed; the next
+      // letters choose the ayah or hadith the note keeps.
+      return chain().insertContent("@").run();
   }
 }
 

@@ -66,6 +66,7 @@ const defaults = {
   "tabs.external-position": "new-tab",
   "tabs.close-button": "hover",
   "notes.enabled": "true",
+  "notes.tags": "",
   "tasks.enabled": "true",
   "time.enabled": "true",
   "work.favourite-models": "",
@@ -77,6 +78,8 @@ const defaults = {
   "islamic.khatmah-log": "",
   "islamic.solah": "",
   "islamic.adhkar-reminders": "",
+  "islamic.lock-confirmations": "",
+  "islamic.lock-snooze": "",
 } as const;
 export type PreferenceKey = keyof typeof defaults;
 /** Whether the native settings store is present. The mobile host serves

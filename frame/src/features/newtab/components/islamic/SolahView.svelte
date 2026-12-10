@@ -3,13 +3,21 @@
   import * as m from "$shared/i18n/messages";
   import Button from "$shared/ui/Button";
   import Chip from "$shared/ui/Chip";
-  import { CONVENTIONS, PRAYER_ORDER, type PrayerConvention } from "$shared/islamic";
+  import {
+    CONVENTIONS,
+    PRAYER_ORDER,
+    notificationPermission,
+    refreshNotificationPermission,
+    requestNotificationPermission,
+    type PrayerConvention,
+  } from "$shared/islamic";
   import {
     solahConfig,
     setSolahConfig,
     nextSolah,
     todayTimes,
     type SolahConfig,
+    type SolahPrayer,
   } from "../../lib/islamic-state.svelte";
 
   let config = $state(solahConfig());
@@ -22,6 +30,8 @@
   // inputs are always the user's own editable state.
   let latText = $state("");
   let lonText = $state("");
+  /** Whether this host offers notifications at all; decided once a page. */
+  let notificationsExist = $state(typeof window !== "undefined" && "Notification" in window);
 
   function nowMinute(): number {
     return now.getHours() * 60 + now.getMinutes();
@@ -36,6 +46,14 @@
   $effect(() => {
     const timer = window.setInterval(() => (now = new Date()), 20000);
     return () => window.clearInterval(timer);
+  });
+
+  // The permission can change in the browser's own settings while the app
+  // stands open; the answer is read again when the person comes back.
+  $effect(() => {
+    const reread = () => refreshNotificationPermission();
+    window.addEventListener("focus", reread);
+    return () => window.removeEventListener("focus", reread);
   });
 
   onMount(() => {
@@ -59,6 +77,10 @@
     savedNote = m.islamic_saved();
   }
 
+  async function allowNotifications() {
+    await requestNotificationPermission();
+  }
+
   const NAME_KEYS = {
     fajr: m.islamic_fajr,
     sunrise: m.islamic_sunrise,
@@ -67,6 +89,8 @@
     maghrib: m.islamic_maghrib,
     isha: m.islamic_isha,
   } as const;
+
+  const PRAYERS: readonly SolahPrayer[] = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
 </script>
 
 <div class="solah">
@@ -141,6 +165,28 @@
         />
         {m.islamic_strict()}
       </label>
+      <label class="strict">
+        <input
+          type="checkbox"
+          checked={config.exempt}
+          onchange={(event) => (config = { ...config, exempt: event.currentTarget.checked })}
+        />
+        {m.islamic_exempt()}
+      </label>
+      <label>
+        {m.islamic_lock_at()}
+        <select
+          value={config.lock.at}
+          onchange={(event) =>
+            (config = {
+              ...config,
+              lock: { at: event.currentTarget.value as SolahConfig["lock"]["at"] },
+            })}
+        >
+          <option value="adhan">{m.islamic_remind_adhan()}</option>
+          <option value="iqomah">{m.islamic_remind_iqomah()}</option>
+        </select>
+      </label>
       <Button size="compact" onclick={() => void save()}>{m.islamic_save()}</Button>
       <span class="note">{savedNote}</span>
     </div>
@@ -169,6 +215,75 @@
     </div>
     <p class="note">{m.islamic_iqomah_note()}</p>
   </section>
+
+  <section class="reminders">
+    <h3>{m.islamic_solah_reminders()}</h3>
+    <div class="row">
+      <label class="switch-line">
+        <input
+          type="checkbox"
+          checked={config.reminders.enabled}
+          onchange={(event) =>
+            (config = {
+              ...config,
+              reminders: { ...config.reminders, enabled: event.currentTarget.checked },
+            })}
+        />
+        {m.islamic_reminders_on()}
+      </label>
+      <label>
+        {m.islamic_remind_at()}
+        <select
+          value={config.reminders.at}
+          onchange={(event) =>
+            (config = {
+              ...config,
+              reminders: {
+                ...config.reminders,
+                at: event.currentTarget.value as SolahConfig["reminders"]["at"],
+              },
+            })}
+        >
+          <option value="adhan">{m.islamic_remind_adhan()}</option>
+          <option value="iqomah">{m.islamic_remind_iqomah()}</option>
+        </select>
+      </label>
+      {#each PRAYERS as prayer (prayer)}
+        <label class="switch-line">
+          <input
+            type="checkbox"
+            checked={config.reminders.per[prayer] !== false}
+            onchange={(event) =>
+              (config = {
+                ...config,
+                reminders: {
+                  ...config.reminders,
+                  per: { ...config.reminders.per, [prayer]: event.currentTarget.checked },
+                },
+              })}
+            aria-label={m.islamic_reminder_for({ name: NAME_KEYS[prayer]() })}
+          />
+          {NAME_KEYS[prayer]()}
+        </label>
+      {/each}
+      <Button size="compact" onclick={() => void save()}>{m.islamic_save()}</Button>
+      <span class="note">{savedNote}</span>
+    </div>
+    <div class="row">
+      {#if !notificationsExist}
+        <span class="note">{m.islamic_notification_unsupported()}</span>
+      {:else if notificationPermission() === "granted"}
+        <span class="note">{m.islamic_notification_granted()}</span>
+      {:else if notificationPermission() === "denied"}
+        <span class="note">{m.islamic_notification_denied()}</span>
+      {:else}
+        <Button size="compact" onclick={() => void allowNotifications()}>
+          {m.islamic_notification_allow()}
+        </Button>
+        <span class="note">{m.islamic_notification_default()}</span>
+      {/if}
+    </div>
+  </section>
 </div>
 
 <style>
@@ -186,10 +301,22 @@
   }
 
   .bar h3,
-  .place h3 {
+  .place h3,
+  .reminders h3 {
     margin: 0;
     font-size: var(--font-size-body);
     color: var(--color-ink-subtle);
+  }
+
+  .reminders {
+    display: grid;
+    gap: 10px;
+  }
+
+  .switch-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
 
   .times {

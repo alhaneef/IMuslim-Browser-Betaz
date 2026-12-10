@@ -40,9 +40,37 @@ const footnoteDefinition: TokenizerExtension = {
   },
 };
 
+/** `@quran 2:255 | English | Arabic` and
+ *  `@hadith bukhari 123 | English | Arabic`: a cited reference block, one
+ *  line, written by the editor's own picker and readable by hand. */
+const reference: TokenizerExtension = {
+  name: "reference",
+  level: "block",
+  start: (source) => source.search(/^@/mu),
+  tokenizer(source) {
+    const line =
+      /^(?:@quran[ \t]+(\d{1,3}):(\d{1,3})|@hadith[ \t]+(bukhari|muslim)[ \t]+(\d{1,6}))([^\n]*)/u.exec(
+        source,
+      );
+    if (!line) return undefined;
+    // The citation's words follow as ` | English | Arabic`; each part is
+    // kept whole, and one line is all a citation needs.
+    const body = /^\|[ \t]*([^|\n]*)\|[ \t]*([^|\n]*)/u.exec(line[5] ?? "");
+    const consumed = line[0] + (/^\r?\n/u.test(source.slice(line[0].length)) ? "\n" : "");
+    return {
+      type: "reference",
+      raw: consumed,
+      kind: line[1] !== undefined ? "quran" : "hadith",
+      ref: line[1] !== undefined ? `${line[1]}:${line[2]}` : `${line[3]} ${line[4]}`,
+      translation: (body?.[1] ?? "").trim(),
+      arabic: (body?.[2] ?? "").trim(),
+    };
+  },
+};
+
 const marked = new Marked({
   gfm: true,
-  extensions: [wikiLink, footnoteReference, footnoteDefinition],
+  extensions: [reference, wikiLink, footnoteReference, footnoteDefinition],
 });
 
 export function lex(source: string): Token[] {

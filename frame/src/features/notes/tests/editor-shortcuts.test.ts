@@ -5,7 +5,11 @@ import { shortcutHint, deleteShortcut } from "../lib/platform";
 
 const platform = vi.hoisted(() => ({ mac: false }));
 vi.mock("../lib/editor/behaviour", () => ({ toggleChecklist: vi.fn() }));
-vi.mock("@hugeicons/core-free-icons", () => ({ CheckListIcon: [], TextIcon: [] }));
+vi.mock("@hugeicons/core-free-icons", () => ({
+  BookOpenIcon: [],
+  CheckListIcon: [],
+  TextIcon: [],
+}));
 vi.mock("$shared/platform", () => ({
   get IS_MAC() {
     return platform.mac;

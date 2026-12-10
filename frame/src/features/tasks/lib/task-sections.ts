@@ -1,4 +1,5 @@
 import type { TaskRow } from "$domain/resources";
+import { formatHijriShort } from "$shared/islamic/hijri";
 
 /** What the list is asking about. Scope narrows the day; it never filters by
  *  who holds a task, because a person and an agent share one list. */
@@ -80,7 +81,9 @@ export function dueTone(due: string | null, today: string): DueTone | null {
 export type DueLabels = { today: string; tomorrow: string; yesterday: string };
 
 /** A date a reader can act on without doing arithmetic. Anything outside the
- *  week ahead is a real date, because "in 23 days" is not a plan. */
+ *  week ahead is a real date, because "in 23 days" is not a plan — and a
+ *  real date leads with the Hijri day, as every date in the product does,
+ *  with the Gregorian date following it. */
 export function dueLabel(
   due: string,
   today: string,
@@ -98,7 +101,7 @@ export function dueLabel(
   if (days > 1 && days <= 6) return WEEKDAY.format(date) + clock;
   const origin = midday(today);
   const sameYear = origin !== null && new Date(origin).getUTCFullYear() === date.getUTCFullYear();
-  return (sameYear ? SHORT_DAY : SHORT_DAY_WITH_YEAR).format(date) + clock;
+  return `${formatHijriShort(date)} · ${(sameYear ? SHORT_DAY : SHORT_DAY_WITH_YEAR).format(date)}${clock}`;
 }
 
 /** The day a task is next answerable for: its planned day or its deadline,

@@ -6,9 +6,15 @@ import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
 import { MarkdownDocument } from "../markdown/document";
 import { codeHighlighting } from "./highlight";
 
-/** Text typed after `[[` or at the start of a line after `/`, while the
- *  editor offers what it could become. */
-export type Trigger = { kind: "link" | "command"; from: number; to: number; query: string };
+/** Text typed after `[[` or at the start of a line after `/`, or after an
+ *  `@` that opens a citation, while the editor offers what it could
+ *  become. */
+export type Trigger = {
+  kind: "link" | "command" | "cite";
+  from: number;
+  to: number;
+  query: string;
+};
 
 type TriggerState = { trigger: Trigger | null; dismissed: number | null };
 
@@ -35,6 +41,16 @@ function findTrigger(state: EditorState): Trigger | null {
       from: $from.pos - command[0].length,
       to: $from.pos,
       query: command[1]!,
+    };
+  // An `@` opening a citation: from the line's start or a space, so an
+  // address in the prose is never read as one.
+  const cite = /(?:^|[\s])@([^@[\]\n|]{0,64})$/u.exec(before);
+  if (cite)
+    return {
+      kind: "cite",
+      from: $from.pos - cite[0].length,
+      to: $from.pos,
+      query: cite[1]!,
     };
   return null;
 }
