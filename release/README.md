@@ -74,3 +74,18 @@ serves the whole frame — every page and feature, nothing removed — from the
 app's assets under the secure `https://imuslim.local` origin, with rotation
 handled in-activity so khatmah position and the Solah Lock never reset. The
 keystore stays out of the repository; only the signed artifact is published.
+
+## v1.0.2 — one application on every surface (09 December 2026)
+
+`IMuslim-Browser-v1.0.2.apk` (10.26 MB, versionCode 3) carries the whole
+application: the mobile entry now mounts the same BrowserApp the desktop
+mounts, so nothing on the phone is a reduced copy — extensions included —
+and the recitation audio for al-Fatihah, reminder notifications, the
+solah-lock navigation gate, note citations and the dashboard tasks zone
+ship in the same artifact. Signed with the locally held keystore (kept
+outside the sandbox), verified by apksigner (cert CN=IMuslim Browser,
+SHA-256 eb412d298c772adc324edaad51cba9c79e97fdc85daf4da97bd8c5caaf7aede7).
+The desktop manifest, the lockfile and the tag agree at 1.0.2; the hosted
+pipeline run for that tag proceeds on GitHub. The Windows installer
+follows: the cross-build's remaining wall is clang-cl for ring's C
+sources, with the toolchain recipe recorded in the continuation notes.
