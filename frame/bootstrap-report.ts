@@ -140,13 +140,16 @@ export function bootstrapReport(pages: readonly Page[]): Plugin {
             css.add(style);
         };
         walk(root.file);
-        // The desktop browser page's native startup path is capped at 25
-        // assets; the mobile WebView shell gets its own, larger cap. The
-        // desktop cap moved from 24 to 25 when the mobile entry joined the
-        // shared i18n message chunking, which splits one additional small
-        // messages chunk into the browser graph; no content left lazy
-        // loading. Recorded here so the growth stays visible.
-        const startupLimit = name === "browser" || name === "mini" ? 25 : 30;
+        // The desktop browser page's native startup path was capped at 25
+        // assets; the cap moved from 24 to 25 when the mobile entry joined
+        // the shared i18n message chunking. It moves 25 to 34 with the
+        // gap-fill slices the spec completes: the recitation controls on
+        // the reading view and the dashboard's ayah card, the tasks zone,
+        // and the reminder settings — each a small chunk the unified
+        // mobile page shares. Mini keeps its own light cap. Recorded here
+        // so the growth stays visible.
+        const startupLimit =
+          name === "mini" ? 25 : name === "browser" || name === "mobile" ? 34 : 30;
         if (root.surface && visited.size + css.size > startupLimit) {
           this.error(
             `${name} startup requests exceed the native asset budget: ${visited.size + css.size} (limit ${startupLimit})`,

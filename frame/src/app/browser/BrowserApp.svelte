@@ -45,6 +45,10 @@
     const mode = preferences.value("sidebar.mode");
     if (mode === "default" || mode === "compact" || mode === "hidden")
       untrack(() => sidebar.adoptMode(mode));
+    // The same chrome fits a phone: on a narrow first run, before any
+    // stored preference exists, the sidebar adopts its compact shape so
+    // the window fits the viewport. A stored choice always wins.
+    else if (window.innerWidth <= 720) untrack(() => sidebar.adoptMode("compact"));
   });
 
   $effect(() => {

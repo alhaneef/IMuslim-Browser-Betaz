@@ -1,8 +1,8 @@
 import { mount } from "svelte";
-import { preferences } from "$domain/preferences";
-import MobileApp from "$features/mobile/components/MobileApp.svelte";
+import App from "$app/browser/BrowserApp.svelte";
 
-// The mobile host: settings read from their local store, then the suite.
-void preferences.init().finally(() => {
-  mount(MobileApp, { target: document.getElementById("app")! });
-});
+// The mobile host mounts the very same application the desktop mounts —
+// every surface, every feature, nothing standalone. BrowserApp performs
+// its own initialization and carries the WebView fallbacks for the
+// engine-owned pieces, so this entry is a thin door, not another app.
+mount(App, { target: document.getElementById("app")! });
