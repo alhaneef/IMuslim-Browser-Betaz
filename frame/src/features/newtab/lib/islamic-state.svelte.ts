@@ -41,7 +41,6 @@ import {
 
 export { SOLAH_DEFAULT, lockDue, reminderDue, reminderMinute, type NextSolah, type SolahConfig };
 
-
 const KHATMAH_DEFAULT: KhatmahPlan = {
   pagesPerSession: 4,
   morning: true,

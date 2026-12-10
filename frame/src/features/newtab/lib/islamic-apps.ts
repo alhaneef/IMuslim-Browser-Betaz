@@ -3,13 +3,7 @@
 
 export type IslamicKind = "quran" | "hadith" | "adhkar" | "solah" | "calendar" | "noor";
 
-const ISLAMIC_KINDS: readonly IslamicKind[] = [
-  "quran",
-  "hadith",
-  "adhkar",
-  "solah",
-  "calendar",
-];
+const ISLAMIC_KINDS: readonly IslamicKind[] = ["quran", "hadith", "adhkar", "solah", "calendar"];
 
 export function islamicKind(value: string): IslamicKind | null {
   return ISLAMIC_KINDS.find((kind) => kind === value) ?? null;
