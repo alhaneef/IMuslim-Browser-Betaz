@@ -12,7 +12,7 @@ import type { PrayerConvention, PrayerTimes } from "./praytimes";
 export type SolahPrayer = "fajr" | "dhuhr" | "asr" | "maghrib" | "isha";
 
 /** The prayers in the order the day meets them. */
-export const SOLAH_PRAYERS: readonly SolahPrayer[] = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+const SOLAH_PRAYERS: readonly SolahPrayer[] = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
 
 export type SolahConfig = {
   latitude: number | null;

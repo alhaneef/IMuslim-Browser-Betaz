@@ -6,7 +6,6 @@
 
 import { preferences } from "$domain/preferences";
 import {
-  azmEscalation,
   hijriDayKey,
   hijriOf,
   nextPrayer,
@@ -39,9 +38,11 @@ import {
  *  the shared tier, where the frame's navigation gate reads the same
  *  rules; this module re-exports them beside the durable state they
  *  configure. */
+
 export { SOLAH_DEFAULT, lockDue, reminderDue, reminderMinute, type NextSolah, type SolahConfig };
 
-export const KHATMAH_DEFAULT: KhatmahPlan = {
+
+const KHATMAH_DEFAULT: KhatmahPlan = {
   pagesPerSession: 4,
   morning: true,
   evening: true,
@@ -57,7 +58,7 @@ export type ReminderConfig = {
   presentation: "toast" | "modal" | "both";
 };
 
-export const REMINDER_DEFAULT: ReminderConfig = {
+const REMINDER_DEFAULT: ReminderConfig = {
   minutes: 45,
   quietFrom: null,
   quietTo: null,
@@ -163,16 +164,6 @@ export function inQuietHours(minutesNow: number, config: ReminderConfig): boolea
   }
   // A window over midnight, such as 22:00 to 06:00.
   return minutesNow >= config.quietFrom || minutesNow < config.quietTo;
-}
-
-/** The Azm escalation for the moment, from the plan and the day's log. */
-export function azmLevel(
-  plan: KhatmahPlan,
-  log: KhatmahLogEntry[],
-  dayKey: string,
-  nowMinutes: number,
-) {
-  return azmEscalation(remainingToday(plan, log, dayKey), nowMinutes);
 }
 
 /** The day's companions, drawn deterministically per Hijri day. */

@@ -15,7 +15,6 @@ import type { AdhkarText, HadithText, QuranText } from "./daily";
 /** The pinned public directory the adhkar recitation audio streams from,
  *  verified in the data manifest (docs/islamic/DATA-MANIFEST.md). Text
  *  never comes from here; only the freely distributed recitation files. */
-export const ADHKAR_AUDIO_BASE = "https://cdn.jsdelivr.net/gh/rn0x/Adhkar-json@main/audio";
 
 export type IntegrityManifest = { v: number; sha256: Record<string, string> };
 
@@ -178,8 +177,3 @@ export function loadAdhkar(): Promise<AdhkarText> {
 
 /** The public URL of an adhkar entry's recitation, or null when the entry
  *  carries no audio path. The path comes from the corpus itself. */
-export function adhkarAudioUrl(entryAudio: string): string | null {
-  if (!entryAudio) return null;
-  const file = entryAudio.split("/").pop();
-  return file ? `${ADHKAR_AUDIO_BASE}/${encodeURIComponent(file)}` : null;
-}

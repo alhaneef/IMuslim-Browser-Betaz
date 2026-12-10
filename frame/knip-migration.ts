@@ -4,6 +4,10 @@ import type { KnipConfig } from "knip";
 // remove unused Work kit and migrate retained primitives. No new files are exempt.
 const config = {
   ignoreIssues: {
+    // 2026-12-10: the Islamic day hub re-exports the solah defaults and
+    // helpers its components and day tests consume; knip does not trace
+    // the module shape, as with the other svelte.ts entries below.
+    "src/features/newtab/lib/islamic-state.svelte.ts": ["exports"],
     "src/features/essentials/components/EssentialsEmpty.svelte": ["files"],
     "src/features/settings/lib/preview.svelte.ts": ["exports"],
     "src/session/sidebar-mode.svelte.ts": ["exports"],

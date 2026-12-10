@@ -70,7 +70,7 @@ export function overallProgress(log: readonly KhatmahLogEntry[]): {
 
 /** How far the day is through its reading hours, 0 to 1, with morning pages
  *  expected before the middle of the day and evening pages after. */
-export function dayFraction(nowMinutes: number): number {
+function dayFraction(nowMinutes: number): number {
   return Math.min(Math.max(nowMinutes / 1440, 0), 1);
 }
 

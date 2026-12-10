@@ -3,7 +3,7 @@
 
 export type IslamicKind = "quran" | "hadith" | "adhkar" | "solah" | "calendar" | "noor";
 
-export const ISLAMIC_KINDS: readonly IslamicKind[] = [
+const ISLAMIC_KINDS: readonly IslamicKind[] = [
   "quran",
   "hadith",
   "adhkar",

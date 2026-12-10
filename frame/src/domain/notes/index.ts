@@ -1,4 +1,3 @@
-export { noteCall } from "./transport";
 export { NoteSession } from "./notes.svelte";
 export { noteSession } from "./registry";
 export type { NoteReader } from "./notes.svelte";

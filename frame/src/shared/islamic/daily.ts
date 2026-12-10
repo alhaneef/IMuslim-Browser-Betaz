@@ -18,7 +18,7 @@ export type QuranText = {
 };
 
 /** One ayah: [number-in-surah, Uthmani text, English, mushaf page, juz]. */
-export type AyahRow = readonly [number, string, string, number, number];
+type AyahRow = readonly [number, string, string, number, number];
 
 export type HadithText = {
   v: number;

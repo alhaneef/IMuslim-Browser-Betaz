@@ -1,1 +1,1 @@
-export { solahLock, type SolahLockState } from "./lock.svelte";
+export { solahLock } from "./lock.svelte";

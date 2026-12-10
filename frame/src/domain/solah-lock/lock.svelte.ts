@@ -20,7 +20,7 @@ import {
 import { everyWhileVisible } from "$shared/lib/visible-interval";
 import { SvelteDate } from "svelte/reactivity";
 
-export type SolahLockState = {
+type SolahLockState = {
   prayer: SolahPrayer;
   adhan: number;
   iqomah: number | null;
