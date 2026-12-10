@@ -18,7 +18,7 @@
     nextSolah,
     todayTimes,
     type SolahConfig,
-    } from "../../lib/islamic-state.svelte";
+  } from "../../lib/islamic-state.svelte";
 
   let config = $state(solahConfig());
   let savedNote = $state("");

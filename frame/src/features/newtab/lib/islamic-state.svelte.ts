@@ -39,14 +39,7 @@ import {
  *  the shared tier, where the frame's navigation gate reads the same
  *  rules; this module re-exports them beside the durable state they
  *  configure. */
-export {
-  SOLAH_DEFAULT,
-  lockDue,
-  reminderDue,
-  reminderMinute,
-  type NextSolah,
-  type SolahConfig,
-};
+export { SOLAH_DEFAULT, lockDue, reminderDue, reminderMinute, type NextSolah, type SolahConfig };
 
 export const KHATMAH_DEFAULT: KhatmahPlan = {
   pagesPerSession: 4,
