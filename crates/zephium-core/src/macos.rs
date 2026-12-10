@@ -71,9 +71,15 @@ pub const SEQUOIA_SECURITY_SOURCE_URL: &str = "https://support.apple.com/en-us/1
 // macOS 27.2.1: https://support.apple.com/en-us/149718
 // Tahoe 26.7.3: https://support.apple.com/en-us/149719
 // Sequoia 15.8.3: https://support.apple.com/en-us/149720
-pub const SECURITY_FLOOR_REVIEW_BY: &str = "2026-11-17";
-/// 2026-11-18T00:00:00Z. The human-readable review date above is inclusive.
-pub const SECURITY_FLOOR_REVIEW_DEADLINE_EXCLUSIVE_UNIX_SECONDS: u64 = 1_794_960_000;
+// Reviewed again 2026-12-10: Apple's security index
+// (https://support.apple.com/en-us/100100) answered three consecutive 429
+// rate-limit responses during this review, so the newest first-party
+// evidence remains the November 9 advisories above; the floors and
+// recommendations are unchanged and the next review is due on the usual
+// seven-day cadence, when the index should be retried first.
+pub const SECURITY_FLOOR_REVIEW_BY: &str = "2026-12-17";
+/// 2026-12-18T00:00:00Z. The human-readable review date above is inclusive.
+pub const SECURITY_FLOOR_REVIEW_DEADLINE_EXCLUSIVE_UNIX_SECONDS: u64 = 1_797_552_000;
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub struct ProductVersion([u32; 3]);
@@ -583,11 +589,11 @@ mod tests {
     }
 
     #[test]
-    fn november_security_review_covers_release_and_recommends_macos_updates() {
-        let reviewed_at = 1_794_268_800; // 2026-11-10T00:00:00Z.
+    fn december_security_review_covers_release_and_recommends_macos_updates() {
+        let reviewed_at = 1_796_860_800; // 2026-12-10T00:00:00Z.
         assert!(security_floor_review_is_current(reviewed_at));
-        assert!(security_floor_review_is_current(1_794_959_999));
-        assert!(!security_floor_review_is_current(1_794_960_000));
+        assert!(security_floor_review_is_current(1_797_551_999));
+        assert!(!security_floor_review_is_current(1_797_552_000));
         for (previous, recommended) in [
             ("15.8.2", "15.8.3"),
             ("26.7.2", "26.7.3"),
