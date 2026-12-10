@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-B3hAMaOc.js";var n=()=>`Resource preferences`,r=((r={},i={})=>(i.locale??e(),t(301,r)??n(r))),i=()=>`Sleeping tabs`,a=((n={},r={})=>(r.locale??e(),t(299,n)??i(n)));export{r as n,a as t};

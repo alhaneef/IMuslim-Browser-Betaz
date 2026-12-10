@@ -1,1 +1,0 @@
-import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`Adhkar drifting on the sky`,r=((r={},i={})=>(i.locale??e(),t(4035,r)??n(r)));export{r as t};

@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-B3hAMaOc.js";var n=()=>`Restart Zephium`,r=((r={},i={})=>(i.locale??e(),t(3100,r)??n(r)));export{r as t};

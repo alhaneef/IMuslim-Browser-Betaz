@@ -1,0 +1,1 @@
+import{Cn as e,Tn as t,in as n,pn as r}from"./chrome-shared-B3hAMaOc.js";var i=500;function a(a,o=i){let s=t(!1);return r(()=>{if(!a()){e(s,!1);return}let t=setTimeout(()=>e(s,!0),o);return()=>clearTimeout(t)}),{get current(){return n(s)}}}export{a as t};

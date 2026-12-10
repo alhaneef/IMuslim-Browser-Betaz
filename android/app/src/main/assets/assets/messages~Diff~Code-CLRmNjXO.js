@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-B3hAMaOc.js";var n=e=>`Show all ${e?.count} lines`,r=((r,i={})=>(i.locale??e(),t(1024,r)??n(r)));export{r as t};

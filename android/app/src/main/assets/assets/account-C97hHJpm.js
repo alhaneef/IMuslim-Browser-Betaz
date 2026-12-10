@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/ui-core-ByARQztc.css","assets/LazyView-KO1oNSbi.css","assets/SegmentedControl-DzwfU9kZ.css","assets/IconButton-CtSiShXh.css","assets/space-look-BIJZNNvz.css","assets/errors-CwmCj61i.css","assets/BrowserApp-7WnGdqIV.css","assets/AccountSummary-HsQmQZcK.css","assets/AccountButton-kKsgirbb.css"])))=>i.map(i=>d[i]);
+import{A as e}from"./chrome-shared-B3hAMaOc.js";var t=()=>e(()=>import(`./AccountButton-BGyv6rXH.js`),__vite__mapDeps([0,1,2,3,4,5,6,7,8]));export{t as loadAccountButton};

@@ -1,1 +1,0 @@
-import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`Add an item`,r=((r={},i={})=>(i.locale??e(),t(1033,r)??n(r))),i=()=>`Priority`,a=((n={},r={})=>(r.locale??e(),t(975,n)??i(n))),o=()=>`Show answer`,s=((n={},r={})=>(r.locale??e(),t(1029,n)??o(n)));export{a as n,r,s as t};

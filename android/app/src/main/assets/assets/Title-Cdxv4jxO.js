@@ -1,1 +1,0 @@
-import"./ui-core-jBpqXGT4.js";import{Gt as e,Kt as t,Vt as n,Xt as r,_n as i,fn as a,it as o,kt as s,wt as c}from"./chrome-shared-BiEfiDOO.js";function l(l,u){let d=o(u,`level`,3,3);var f=t(),p=i(f);s(p,()=>`h${d()}`,!1,(t,i)=>{c(t,0,`title svelte-9vka8n`);var o=r();a(()=>n(o,u.text)),e(i,o)}),e(l,f)}export{l as t};

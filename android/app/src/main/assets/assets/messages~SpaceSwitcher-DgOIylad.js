@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-B3hAMaOc.js";var n=()=>`A new space could not be made. Try again.`,r=((r={},i={})=>(i.locale??e(),t(3694,r)??n(r)));export{r as t};

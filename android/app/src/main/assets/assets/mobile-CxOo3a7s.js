@@ -1,0 +1,1 @@
+import{Bt as e}from"./chrome-shared-B3hAMaOc.js";import{t}from"./BrowserApp-B7ALK8wK.js";e(t,{target:document.getElementById(`app`)});

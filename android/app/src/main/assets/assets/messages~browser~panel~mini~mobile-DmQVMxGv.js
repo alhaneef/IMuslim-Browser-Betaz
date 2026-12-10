@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-B3hAMaOc.js";var n=()=>`This view could not be displayed.`,r=((r={},i={})=>(i.locale??e(),t(941,r)??n(r))),i=()=>`Try again`,a=((n={},r={})=>(r.locale??e(),t(942,n)??i(n)));export{r as n,a as t};

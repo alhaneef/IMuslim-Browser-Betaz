@@ -1,1 +1,0 @@
-import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`Recording`,r=((r={},i={})=>(i.locale??e(),t(977,r)??n(r))),i=e=>`Play ${e?.title}`,a=((n,r={})=>(r.locale??e(),t(976,n)??i(n))),o=()=>`YouTube video`,s=((n={},r={})=>(r.locale??e(),t(978,n)??o(n)));export{a as n,r,s as t};

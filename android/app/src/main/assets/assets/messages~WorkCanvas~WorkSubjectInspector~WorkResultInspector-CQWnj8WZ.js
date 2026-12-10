@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-B3hAMaOc.js";var n=()=>`No`,r=((r={},i={})=>(i.locale??e(),t(2126,r)??n(r))),i=()=>`Yes`,a=((n={},r={})=>(r.locale??e(),t(2125,n)??i(n)));export{r as n,a as t};

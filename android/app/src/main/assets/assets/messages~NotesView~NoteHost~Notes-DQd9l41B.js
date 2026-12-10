@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-B3hAMaOc.js";var n=()=>`Notes are unavailable right now`,r=((r={},i={})=>(i.locale??e(),t(1437,r)??n(r)));export{r as t};

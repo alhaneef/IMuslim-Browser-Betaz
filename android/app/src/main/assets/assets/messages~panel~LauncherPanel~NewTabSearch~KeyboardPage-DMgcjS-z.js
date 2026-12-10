@@ -1,1 +1,0 @@
-import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`That action could not be completed. Please try again.`,r=((r={},i={})=>(i.locale??e(),t(932,r)??n(r)));export{r as t};

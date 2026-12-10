@@ -1,1 +1,0 @@
-import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`Khatmah`,r=((r={},i={})=>(i.locale??e(),t(4036,r)??n(r))),i=e=>`${e?.remaining} remaining`,a=((n,r={})=>(r.locale??e(),t(4042,n)??i(n)));export{r as n,a as t};

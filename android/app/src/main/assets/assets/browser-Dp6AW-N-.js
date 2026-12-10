@@ -1,0 +1,1 @@
+import{Bt as e,On as t,Zn as n}from"./chrome-shared-B3hAMaOc.js";import{t as r}from"./BrowserApp-B7ALK8wK.js";try{if(n().label!==`main`)throw Error(`unexpected native surface`);let i=document.getElementById(`root`);if(!(i instanceof HTMLElement))throw Error(`trusted UI root is unavailable`);e(r,{target:i}),t()}catch(e){console.error(`trusted browser initialization failed`,e)}

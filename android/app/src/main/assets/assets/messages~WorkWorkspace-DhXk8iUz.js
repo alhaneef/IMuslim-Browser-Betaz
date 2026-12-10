@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-B3hAMaOc.js";var n=()=>`The browser action could not be confirmed. Your Work is still here.`,r=((r={},i={})=>(i.locale??e(),t(2020,r)??n(r)));export{r as t};

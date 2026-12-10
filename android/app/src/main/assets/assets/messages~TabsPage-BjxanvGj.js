@@ -1,1 +1,0 @@
-import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`Archive`,r=((r={},i={})=>(i.locale??e(),t(3339,r)??n(r))),i=()=>`Closing`,a=((n={},r={})=>(r.locale??e(),t(3338,n)??i(n))),o=()=>`Opening`,s=((n={},r={})=>(r.locale??e(),t(3337,n)??o(n)));export{a as n,r,s as t};

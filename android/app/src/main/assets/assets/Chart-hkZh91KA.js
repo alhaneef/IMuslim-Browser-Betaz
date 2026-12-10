@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/ui-core-ByARQztc.css","assets/Chart-BVgejI5X.css"])))=>i.map(i=>d[i]);
+import"./chart-LjHIxnkq.js";import{A as e}from"./chrome-shared-B3hAMaOc.js";var t=()=>e(()=>import(`./Chart-B37ygkzh.js`),__vite__mapDeps([0,1]));export{t};

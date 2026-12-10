@@ -1,1 +1,0 @@
-import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`This view could not be loaded.`,r=((r={},i={})=>(i.locale??e(),t(929,r)??n(r))),i=()=>`Opening view…`,a=((n={},r={})=>(r.locale??e(),t(931,n)??i(n)));export{r as n,a as t};

@@ -1,1 +1,0 @@
-import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`New Note from Page`,r=((r={},i={})=>(i.locale??e(),t(1467,r)??n(r))),i=()=>`More`,a=((n={},r={})=>(r.locale??e(),t(1418,n)??i(n)));export{r as n,a as t};

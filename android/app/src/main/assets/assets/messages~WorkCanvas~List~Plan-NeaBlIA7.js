@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-B3hAMaOc.js";var n=()=>`Open in Tasks`,r=((r={},i={})=>(i.locale??e(),t(2825,r)??n(r)));export{r as t};

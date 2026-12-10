@@ -1,1 +1,0 @@
-import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`These sites stay closed while a focus round runs. Breaks open them again.`,r=((r={},i={})=>(i.locale??e(),t(3217,r)??n(r))),i=()=>`Time`,a=((n={},r={})=>(r.locale??e(),t(3168,n)??i(n)));export{r as n,a as t};

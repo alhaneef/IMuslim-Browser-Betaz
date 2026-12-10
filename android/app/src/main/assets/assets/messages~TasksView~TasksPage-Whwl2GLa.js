@@ -1,1 +1,0 @@
-import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`Trash`,r=((r={},i={})=>(i.locale??e(),t(1113,r)??n(r))),i=()=>`All tasks`,a=((n={},r={})=>(r.locale??e(),t(1161,n)??i(n))),o=()=>`Completed`,s=((n={},r={})=>(r.locale??e(),t(1275,n)??o(n))),c=()=>`Search tasks`,l=((n={},r={})=>(r.locale??e(),t(669,n)??c(n)));export{r as i,s as n,a as r,l as t};

@@ -1,1 +1,0 @@
-import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`Choose a regular profile to use Work.`,r=((r={},i={})=>(i.locale??e(),t(1928,r)??n(r)));export{r as t};

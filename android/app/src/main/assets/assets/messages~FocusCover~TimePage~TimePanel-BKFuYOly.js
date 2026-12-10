@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-B3hAMaOc.js";var n=()=>`End focus?`,r=((r={},i={})=>(i.locale??e(),t(3205,r)??n(r))),i=()=>`Focus couldn't change. Try again.`,a=((n={},r={})=>(r.locale??e(),t(3207,n)??i(n)));export{r as n,a as t};

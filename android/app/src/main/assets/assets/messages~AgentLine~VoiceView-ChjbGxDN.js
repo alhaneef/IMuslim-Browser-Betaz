@@ -1,1 +1,0 @@
-import{G as e,K as t}from"./chrome-shared-BiEfiDOO.js";var n=()=>`Change limit`,r=((r={},i={})=>(i.locale??e(),t(2581,r)??n(r)));export{r as t};

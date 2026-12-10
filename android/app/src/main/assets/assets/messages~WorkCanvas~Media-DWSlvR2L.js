@@ -1,0 +1,1 @@
+import{G as e,K as t}from"./chrome-shared-B3hAMaOc.js";var n=()=>`The stored file is missing.`,r=((r={},i={})=>(i.locale??e(),t(1995,r)??n(r)));export{r as t};
